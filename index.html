@@ -6,6 +6,10 @@
 // Email links (confirm email, reset password) that Supabase returns to the
 // site's main address go to the shared sign-in page, which completes them.
 if(/access_token=|type=(signup|recovery)|[#&]error_code=/.test(location.hash))location.replace('/signin/'+location.hash);
+// Signed-in visitors get the returning version of this page. Supabase keeps
+// the session in localStorage under this key; a session that has since
+// expired just means Dashboard asks them to sign in again.
+try{var vfs=JSON.parse(localStorage.getItem('sb-bgbxninvpfhizjalicee-auth-token')||'null');if(vfs&&(vfs.refresh_token||vfs.access_token))document.documentElement.classList.add('signed-in');}catch(e){}
 </script>
 <meta name="impact-site-verification" value="9abdeb23-64b1-41d3-8f9c-5ebfaba7c6c7">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -129,7 +133,7 @@ body { overflow-x:hidden; }
    scrolls past, and that distance drives the band growing (0 to 1). ── */
 .stage { position:relative; height:calc(270svh - var(--hdr)); }
 .pin { position:sticky; top:var(--hdr); height:calc(100svh - var(--hdr)); overflow:hidden; }
-.viz-box { position:absolute; inset:0; }
+.viz-box { position:absolute; inset:0; pointer-events:none; }
 #viz { position:absolute; inset:0; width:100%; height:100%; display:block; }
 
 .intro { position:absolute; left:0; right:0; top:0; bottom:140px; display:flex; align-items:center; will-change:opacity, transform; }
@@ -140,7 +144,10 @@ body { overflow-x:hidden; }
 
 /* ── Net worth dashboard, laid out at the card's final size and faded in at
    the end. The canvas draws the card and the chart under it. ── */
-.dash { position:absolute; opacity:0; visibility:hidden; }
+.dash { position:absolute; opacity:0; visibility:hidden; pointer-events:auto; }
+
+/* Two versions of the page: .out for visitors, .in for signed-in people. */
+html.signed-in .out, html:not(.signed-in) .in { display:none !important; }
 .dash-head { position:absolute; left:24px; top:20px; right:284px; display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
 .wt { font-size:0.66rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--accent); font-weight:600; }
 .dash-num { font-size:2.3rem; font-weight:500; letter-spacing:-0.02em; line-height:1.15; margin-top:4px; font-variant-numeric:tabular-nums; }
@@ -247,17 +254,19 @@ footer { display:flex; justify-content:space-between; align-items:center; gap:16
   <header class="top">
     <a class="logo" href="/">VestlyFi</a>
     <nav class="links"><a href="/calculators/">Calculators</a><a href="/create-a-diagram/">Diagrams</a><a href="/net-worth/">Net Worth Tracker</a><a href="/budget/">Budget Tracker</a></nav>
-    <a class="pill sm ghost" href="/signin/">Sign in</a>
+    <a class="pill sm ghost out" href="/signin/">Sign in</a><a class="pill sm gold in" href="/dashboard/">Dashboard</a>
   </header>
 </div></div>
 
 <section class="stage" id="stage">
   <div class="pin" id="pin">
     <div class="intro" id="intro"><div class="wrap">
-      <div class="eyebrow">Your money in one place</div>
-      <h1>The whole picture, typed in by you.</h1>
-      <p class="muted">Net worth, budget and debts on one dashboard. You enter every number, so you always know what it means.</p>
-      <div class="ctas"><a class="pill gold" href="/signin/?mode=signup">Create free account</a><a class="pill ghost" href="/dashboard/?sample">Open the sample dashboard</a></div>
+      <div class="eyebrow out">Your money in one place</div><div class="eyebrow in">Welcome back</div>
+      <h1><span class="out">The whole picture, typed in by you.</span><span class="in">Pick up where you left off.</span></h1>
+      <p class="muted out">Net worth, budget and debts on one dashboard. You enter every number, so you always know what it means.</p>
+      <p class="muted in">Your net worth, budget and debts are all on your dashboard.</p>
+      <div class="ctas out"><a class="pill gold" href="/signin/?mode=signup">Create free account</a><a class="pill ghost" href="/dashboard/?sample">Open the sample dashboard</a></div>
+      <div class="ctas in"><a class="pill gold" href="/dashboard/">Open your dashboard</a><a class="pill ghost" href="/budget/?add">Log a purchase</a></div>
     </div></div>
 
     <div class="viz-box" id="vizBox">
@@ -297,7 +306,7 @@ footer { display:flex; justify-content:space-between; align-items:center; gap:16
 
         <div class="dash-foot">
           <span class="sample-note">Sample data</span>
-          <a class="pill gold sm" href="/net-worth/">Track net worth</a>
+          <a class="pill gold sm out" href="/net-worth/">Track net worth</a><a class="pill gold sm in" href="/net-worth/">Open net worth</a>
         </div>
       </div>
     </div>
@@ -336,7 +345,7 @@ footer { display:flex; justify-content:space-between; align-items:center; gap:16
       </div>
       <div class="b-foot">
         <span class="sample-note">Sample data</span>
-        <a class="pill gold sm" href="/budget/">Start a budget</a>
+        <a class="pill gold sm out" href="/budget/">Start a budget</a><a class="pill gold sm in" href="/budget/">Open budget</a>
       </div>
     </div>
   </section>
