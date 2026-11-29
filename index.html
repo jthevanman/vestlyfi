@@ -61,411 +61,308 @@ try{var vfq=new URLSearchParams(location.search);if(vfq.has('internal')){if(vfq.
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-NPZ7QVQQNS');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Exo+2:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Exo+2:wght@700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/theme.css">
 <style>
-:root {
-  --navy:       #0b0b0b;
-  --navy-card:  #131313;
-  --gold:       #dcc392;
-  --gold-light: #ecd9b2;
-  --gold-dim:   rgba(220,195,146,0.10);
-  --cream:      #ededed;
-  --muted:      #666666;
-  --border:     rgba(220,195,146,0.15);
-  --border-soft:rgba(255,255,255,0.07);
-}
-
 * { margin:0; padding:0; box-sizing:border-box; }
+html { -webkit-text-size-adjust:100%; }
+body { background:var(--page); color:var(--cream); font-family:'Outfit',sans-serif; font-weight:400; -webkit-font-smoothing:antialiased; }
+a { color:inherit; }
+.wrap { max-width:1120px; margin:0 auto; padding:0 20px; }
 
-.visually-hidden {
-  position:absolute; width:1px; height:1px;
-  padding:0; margin:-1px; overflow:hidden;
-  clip:rect(0,0,0,0); white-space:nowrap; border:0;
+/* Header */
+.top { display:flex; align-items:center; gap:28px; height:68px; }
+.logo { font-family:'Exo 2',sans-serif; font-weight:700; font-size:1.3rem; color:var(--accent); text-decoration:none; }
+.links { display:flex; gap:22px; margin-left:auto; font-size:0.88rem; }
+.links a { color:var(--cream-dim); text-decoration:none; }
+.links a:hover { color:var(--cream); }
+.pill { display:inline-flex; align-items:center; justify-content:center; height:44px; padding:0 22px; border-radius:999px; font-size:0.92rem; font-weight:600; text-decoration:none; border:none; cursor:pointer; white-space:nowrap; }
+.pill.gold { background:var(--accent); color:var(--on-accent); }
+.pill.gold:hover { background:var(--accent-light); }
+.pill.ghost { background:var(--surface); color:var(--cream); }
+.pill.ghost:hover { background:var(--surface-2); }
+.pill.sm { height:36px; padding:0 16px; font-size:0.84rem; }
+@media (max-width:860px) { .links { display:none; } .top .pill.sm { margin-left:auto; } }
+
+.eyebrow { font-size:0.7rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent); font-weight:600; }
+.muted { color:var(--cream-dim); }
+
+/* Preview cards: the trackers' own look */
+.card { background:var(--bg); border-radius:8px; box-shadow:var(--shadow); padding:18px; }
+.k { font-size:0.64rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); }
+.v { font-size:1.35rem; font-weight:500; margin-top:3px; }
+.up { color:var(--green); } .down { color:var(--red); }
+.row { display:flex; align-items:center; gap:12px; padding:10px 0; }
+.row + .row { border-top:1px solid var(--line); }
+.row .main { flex:1; min-width:0; }
+.row .top-line { display:flex; justify-content:space-between; gap:8px; font-size:0.9rem; }
+.row .top-line span:last-child { font-weight:500; white-space:nowrap; }
+.row small { color:var(--muted); font-size:0.74rem; }
+.ic { flex:0 0 auto; width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:color-mix(in srgb, var(--h) 20%, var(--bg)); color:var(--h); }
+.ic svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.track { height:6px; border-radius:999px; background:var(--surface); margin-top:7px; overflow:hidden; }
+.fill { display:block; height:100%; border-radius:999px; background:var(--green); }
+.chart { width:100%; height:auto; display:block; }
+
+/* Hairline list of tools */
+.list a { display:flex; align-items:center; gap:16px; padding:18px 4px; border-top:1px solid var(--line); text-decoration:none; }
+.list a:last-child { border-bottom:1px solid var(--line); }
+.list a:hover { background:rgba(var(--tint),0.025); }
+.list b { font-weight:500; font-size:1rem; min-width:200px; }
+.list span { color:var(--cream-dim); font-size:0.88rem; flex:1; }
+.list i { font-style:normal; color:var(--muted); }
+@media (max-width:640px) { .list a { flex-wrap:wrap; gap:4px 12px; } .list b { min-width:0; flex:1 0 100%; } }
+
+/* B2: mockup B's hero, with the animated net worth band along the bottom of
+   the first screen. Scrolling holds the page while the band grows into the
+   net worth dashboard, then the budget overview, then the other tools. */
+:root { --hdr:68px; }
+body { overflow-x:hidden; }
+.hdr { position:sticky; top:0; z-index:40; background:var(--page); }
+
+/* ── Stage: taller than the screen; .pin sticks while the extra height
+   scrolls past, and that distance drives the band growing (0 to 1). ── */
+.stage { position:relative; height:calc(270svh - var(--hdr)); }
+.pin { position:sticky; top:var(--hdr); height:calc(100svh - var(--hdr)); overflow:hidden; }
+.viz-box { position:absolute; inset:0; }
+#viz { position:absolute; inset:0; width:100%; height:100%; display:block; }
+
+.intro { position:absolute; left:0; right:0; top:0; bottom:140px; display:flex; align-items:center; will-change:opacity, transform; }
+.intro .wrap { width:100%; }
+.intro h1 { font-size:clamp(2rem, 4.8vw, 3.2rem); font-weight:500; line-height:1.1; letter-spacing:-0.02em; margin:14px 0 18px; max-width:620px; }
+.intro p { font-size:1.05rem; line-height:1.55; max-width:500px; margin-bottom:28px; }
+.ctas { display:flex; gap:10px; flex-wrap:wrap; }
+
+/* ── Net worth dashboard, laid out at the card's final size and faded in at
+   the end. The canvas draws the card and the chart under it. ── */
+.dash { position:absolute; opacity:0; visibility:hidden; }
+.dash-head { position:absolute; left:24px; top:20px; right:284px; display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+.wt { font-size:0.66rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--accent); font-weight:600; }
+.dash-num { font-size:2.3rem; font-weight:500; letter-spacing:-0.02em; line-height:1.15; margin-top:4px; font-variant-numeric:tabular-nums; }
+.dash-chg { font-size:0.82rem; color:var(--muted); margin-top:2px; }
+.dash-chg b { color:var(--green); font-weight:500; }
+.periods { display:flex; gap:3px; padding:3px; border-radius:999px; background:var(--raised); }
+.periods span { padding:4px 10px; border-radius:999px; color:var(--muted); font-size:0.72rem; }
+.periods span.on { background:var(--surface-2); color:var(--cream); }
+
+.dash-side { position:absolute; right:0; top:20px; bottom:76px; width:260px; padding:0 24px; border-left:1px solid var(--line); display:flex; flex-direction:column; justify-content:center; gap:22px; }
+.side-head { display:flex; justify-content:space-between; align-items:baseline; padding-bottom:7px; margin-bottom:6px; border-bottom:1px solid var(--line); }
+.side-head span { font-size:0.62rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--muted); }
+.side-head b { font-weight:500; font-size:1.05rem; }
+.side-row { display:flex; justify-content:space-between; font-size:0.8rem; color:var(--cream-dim); padding:3px 0; font-variant-numeric:tabular-nums; }
+.side-row b { font-weight:500; color:var(--cream); }
+.red { color:var(--red) !important; }
+.side-net { display:flex; justify-content:space-between; align-items:baseline; padding-top:10px; border-top:1px solid var(--accent); }
+.side-net span { font-size:0.62rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent); font-weight:600; }
+.side-net b { font-weight:600; font-size:1.05rem; }
+
+.dash-sum { display:none; }
+.dash-foot { position:absolute; left:24px; right:284px; bottom:0; height:64px; display:flex; align-items:center; justify-content:space-between; gap:12px; border-top:1px solid var(--line); }
+.sample-note { font-size:0.76rem; color:var(--muted); }
+
+/* ── Budget overview ── */
+.sec { padding:96px 0 0; }
+.sec-head { margin-bottom:22px; }
+.sec-head h2 { font-size:clamp(1.5rem, 3vw, 2rem); font-weight:500; letter-spacing:-0.015em; margin-top:8px; }
+.panel { background:var(--bg); border:1px solid var(--line); border-radius:14px; padding:24px; }
+.b-top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:16px; padding-bottom:20px; border-bottom:1px solid var(--line); }
+.b-top .big { font-size:2.3rem; font-weight:500; letter-spacing:-0.02em; line-height:1.15; margin-top:4px; }
+.b-top .sub { font-size:0.84rem; color:var(--muted); margin-top:2px; }
+.b-top .sub b { color:var(--green); font-weight:500; }
+.b-month { padding:7px 14px; border-radius:999px; background:var(--raised); font-size:0.8rem; color:var(--cream-dim); }
+.b-bar { height:8px; border-radius:999px; background:var(--surface); overflow:hidden; margin-top:14px; width:100%; }
+.b-bar i { display:block; height:100%; border-radius:999px; background:var(--accent); width:0; transition:width 1.1s cubic-bezier(.2,.7,.2,1); }
+.b-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:28px; padding-top:20px; }
+@media (min-width:860px) { .b-grid { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:40px; } }
+.b-grid .wt { margin-bottom:6px; }
+.cat { display:flex; align-items:center; gap:12px; padding:9px 0; }
+.cat .main { flex:1; min-width:0; }
+.cat .top-line { display:flex; justify-content:space-between; gap:8px; font-size:0.9rem; }
+.cat .top-line small { color:var(--muted); font-size:0.78rem; }
+.cat .track .fill { background:var(--h); width:0; transition:width 1s cubic-bezier(.2,.7,.2,1); }
+.panel .row .top-line span:last-child { font-variant-numeric:tabular-nums; }
+.loop { display:inline-flex; vertical-align:-2px; margin-right:4px; }
+.loop svg { width:12px; height:12px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.b-foot { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:20px; padding-top:18px; border-top:1px solid var(--line); }
+
+/* ── Other tools ── */
+.chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:28px; }
+.chips a { padding:10px 16px; border-radius:999px; background:var(--surface); color:var(--cream-dim); text-decoration:none; font-size:0.88rem; }
+.chips a:hover { background:var(--surface-2); color:var(--cream); }
+
+@media (max-width:640px) {
+  .intro { bottom:96px; }
+  .intro h1 { font-size:2rem; margin:12px 0 14px; }
+  .intro p { font-size:0.98rem; margin-bottom:22px; }
+  .ctas .pill { flex:1 1 100%; }
+  .dash-head { left:16px; right:16px; top:16px; flex-direction:column; gap:10px; }
+  .dash-num { font-size:2rem; }
+  .dash-side { display:none; }
+  .dash-sum { display:grid; grid-template-columns:1fr 1fr; gap:8px; position:absolute; left:16px; right:16px; bottom:72px; }
+  .dash-sum div { background:var(--raised); border-radius:10px; padding:9px 12px; }
+  .dash-sum span { display:block; font-size:0.6rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); }
+  .dash-sum b { font-weight:500; font-size:1rem; font-variant-numeric:tabular-nums; }
+  .dash-foot { left:16px; right:16px; height:60px; }
+  .sec { padding-top:72px; }
+  .panel { padding:18px 16px; }
+  .b-top { position:relative; }
+  .b-month { position:absolute; top:0; right:0; padding:5px 12px; font-size:0.76rem; }
+  .b-top .big { font-size:2rem; }
 }
 
-body {
-  background: var(--navy);
-  color: var(--cream);
-  font-family: 'Outfit', sans-serif;
-  font-weight: 400;
-  min-height: 100vh;
-  overflow-x: hidden;
-}
+/* Reduced motion: no pinning and no drift. The hero sits on top and the
+   finished dashboard sits under it as ordinary content. */
+.still .stage { height:auto; }
+.still .pin { position:relative; top:0; height:auto; overflow:visible; }
+.still .intro { position:relative; opacity:1 !important; transform:none !important; visibility:visible !important; padding:56px 0 40px; }
+.still .viz-box { position:relative; height:min(600px, 92svh); }
+.still .b-bar i, .still .cat .track .fill { transition:none; }
 
-
-/* ── NAV ── */
-nav {
-  position:sticky; top:0; z-index:50;
-  padding:0 40px; height:64px;
-  display:flex; align-items:center; justify-content:space-between;
-  border-bottom:1px solid var(--border-soft);
-  background:#0b0b0b;
-}
-
-.nav-logo {
-  font-family:'Exo 2',sans-serif;
-  font-size:1.2rem; color:var(--gold);
-  text-decoration:none; letter-spacing:0.01em;
-  transition:opacity .15s;
-  display:flex; align-items:center; gap:8px;
-}
-.nav-logo:hover { opacity:.75; }
-
-
-.nav-links { display:flex; gap:28px; align-items:center; }
-.nav-links a { color:var(--muted); text-decoration:none; font-size:0.82rem; font-weight:300; transition:color .15s; }
-.nav-links a:hover, .nav-links a.active { color:var(--cream); }
-.nav-trackers { display:flex; align-items:center; gap:7px; background:rgba(220,195,146,0.07); border:1px solid rgba(220,195,146,0.13); border-radius:8px; padding:5px 11px; }
-.nav-trackers-lbl { font-size:0.58rem; letter-spacing:0.12em; text-transform:uppercase; color:rgba(220,195,146,0.65); padding-right:8px; border-right:1px solid rgba(220,195,146,0.2); }
-.nav-sep { color:rgba(255,255,255,0.18); }
-
-/* ── HERO: NET WORTH TRACKER ── */
-/* Nearly every visitor arrives by searching "vestlyfi" after seeing a net
-   worth share card on Reddit, so the tracker is the page, and the card they
-   saw is the first image they meet. */
-.hero {
-  max-width:1080px; margin:0 auto;
-  padding:72px 40px 64px;
-  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);
-  gap:56px; align-items:center;
-}
-.hero h1 {
-  font-size:clamp(2.1rem, 4.2vw, 3.05rem); font-weight:500;
-  line-height:1.1; letter-spacing:-0.01em; color:var(--cream);
-  text-wrap:balance;
-}
-.hero-sub {
-  font-size:1.04rem; line-height:1.65; color:#9a9a9a;
-  margin:20px 0 30px; max-width:30em;
-}
-.hero-ctas { display:flex; flex-wrap:wrap; gap:12px; }
-.btn-gold, .btn-ghost {
-  display:inline-flex; align-items:center; justify-content:center; gap:8px;
-  font-family:'Outfit',sans-serif; font-size:0.9rem; text-decoration:none;
-  padding:13px 22px; border-radius:9px; transition:background .15s, border-color .15s;
-}
-.btn-gold { background:var(--gold); color:var(--navy); font-weight:600; }
-.btn-gold:hover { background:var(--gold-light); }
-.btn-ghost { border:1px solid var(--border); color:var(--gold-light); font-weight:500; }
-.btn-ghost:hover { border-color:var(--gold); background:var(--gold-dim); }
-.hero-visual img {
-  display:block; width:100%; height:auto; border-radius:12px;
-  box-shadow:0 20px 50px rgba(0,0,0,0.45);
-}
-.hero-visual figcaption { margin-top:10px; font-size:0.74rem; color:var(--muted); text-align:right; }
-
-/* ── HOW IT WORKS ── */
-.how { max-width:1080px; margin:0 auto; padding:0 40px 16px; }
-.how-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
-.how-item { border:1px solid var(--border-soft); border-radius:14px; padding:22px 22px 24px; }
-.how-num { font-size:0.68rem; font-weight:500; letter-spacing:0.14em; color:var(--gold); }
-.how-item h3 { font-size:1.02rem; font-weight:500; color:var(--cream); margin:10px 0 6px; }
-.how-item p { font-size:0.88rem; line-height:1.6; color:#8b8b8b; }
-
-/* ── TOOLS SECTION ── */
-.section-intro {
-  position:relative; z-index:1;
-  max-width:840px; margin:0 auto;
-  padding:64px 40px 0;
-}
-.section-intro-rule {
-  display:flex; align-items:center; gap:16px;
-  margin-bottom:24px;
-}
-.section-intro-rule span {
-  font-size:0.65rem; font-weight:500;
-  letter-spacing:0.16em; text-transform:uppercase;
-  color:rgba(237,237,237,0.18); white-space:nowrap;
-}
-.rule-line { flex:1; height:1px; background:var(--border-soft); }
-
-.page-wrap {
-  position:relative; z-index:1;
-  max-width:840px; margin:0 auto;
-  padding:0 40px 56px;
-  display:flex; flex-direction:column; gap:10px;
-}
-
-.tracker-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-
-.card {
-  border:1px solid var(--border-soft);
-  border-radius:14px;
-  background:transparent;
-  text-decoration:none; color:inherit;
-  display:grid;
-  grid-template-columns:1fr 240px;
-  align-items:stretch;
-  overflow:hidden;
-  transition:background .2s, box-shadow .2s;
-}
-.tracker-grid .card { grid-template-columns:1fr 140px; }
-.tracker-grid .card-left { border-right:none; }
-
-.card:hover { background:rgba(255,255,255,0.025); }
-
-.card-left {
-  display:flex; flex-direction:column; gap:6px;
-  padding:20px 22px;
-  border-right:1px solid var(--border-soft);
-}
-.card-title { font-size:1.05rem; font-weight:400; color:var(--cream); line-height:1.25; }
-
-.card-preview {
-  display:flex; align-items:center; justify-content:center;
-  padding:16px;
-}
-
-.card-tag {
-  font-size:0.58rem; letter-spacing:0.18em; text-transform:uppercase;
-  font-weight:500; display:inline-block;
-  padding:3px 8px; border-radius:4px; width:fit-content;
-}
-.tag-nw   { color:#5cc28e; background:rgba(92,194,142,0.1);  border:1px solid rgba(92,194,142,0.18); }
-.tag-calc { color:#7aa7ff; background:rgba(96,165,250,0.1);  border:1px solid rgba(96,165,250,0.18); }
-.tag-diag { color:var(--gold); background:var(--gold-dim);   border:1px solid var(--border); }
-.tag-debt { color:#e8706a; background:rgba(232,112,106,0.1); border:1px solid rgba(232,112,106,0.18); }
-
-/* ── CALC LIST (mobile) ── */
-.calc-list-card {
-  display:none;
-  border:1px solid var(--border-soft);
-  border-radius:14px;
-  padding:16px 18px 6px;
-}
-.calc-list-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
-.calc-viewall { font-size:0.75rem; color:var(--gold); text-decoration:none; }
-.calc-row {
-  display:flex; justify-content:space-between; align-items:center;
-  padding:11px 2px; text-decoration:none;
-  font-size:0.92rem; color:var(--cream); font-weight:300;
-  border-bottom:1px solid var(--border-soft);
-}
-.calc-row:last-of-type { border-bottom:none; }
-.calc-row span { color:rgba(220,195,146,0.6); font-size:0.85rem; }
-
-/* ── FOOTER ── */
-footer {
-  position:relative; z-index:1;
-  max-width:680px; margin:0 auto;
-  padding:24px 40px 48px;
-  display:flex; justify-content:space-between; align-items:center;
-  border-top:1px solid var(--border-soft);
-  font-size:0.75rem; color:var(--muted);
-}
+/* ── Footer and bug report ── */
+footer { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-top:96px; padding:28px 0 48px; border-top:1px solid var(--line); color:var(--muted); font-size:0.8rem; }
 .footer-links { display:flex; gap:18px; align-items:center; }
-.footer-links a { color:var(--muted); text-decoration:none; font-size:0.75rem; transition:color .15s; }
-.footer-links a:hover { color:var(--gold); }
-.btn-bug {
-  display:inline-flex; align-items:center; gap:6px;
-  background:none; border:none; color:var(--muted);
-  font-family:'Outfit',sans-serif; font-size:0.75rem;
-  cursor:pointer; padding:0; transition:color .15s;
-}
-.btn-bug:hover { color:var(--gold); }
-
-/* ── BUG MODAL ── */
-#bugModal {
-  display:none; position:fixed; inset:0;
-  background:rgba(0,0,0,0.7); z-index:500;
-  align-items:center; justify-content:center; padding:20px;
-}
-.modal-box { background:#1b1b1b; border:1px solid rgba(220,195,146,0.15); border-radius:16px; padding:28px; width:100%; max-width:460px; }
-.modal-title { font-size:1.1rem; font-weight:500; margin-bottom:6px; color:var(--cream); }
-.modal-sub { font-size:0.82rem; color:#5f5f5f; margin-bottom:24px; line-height:1.5; font-weight:300; }
-.modal-label { display:block; font-size:0.72rem; color:#5f5f5f; margin-bottom:6px; letter-spacing:0.05em; text-transform:uppercase; }
-.modal-input, .modal-textarea { width:100%; padding:11px 14px; background:var(--navy-card); border:1px solid var(--border-soft); border-radius:9px; color:var(--cream); font-family:'Outfit',sans-serif; font-size:0.9rem; font-weight:300; outline:none; line-height:1.5; }
+.footer-links a { color:var(--muted); text-decoration:none; }
+.footer-links a:hover, .btn-bug:hover { color:var(--accent); }
+.btn-bug { display:inline-flex; align-items:center; gap:6px; background:none; border:none; color:var(--muted); font-family:'Outfit',sans-serif; font-size:0.8rem; cursor:pointer; padding:0; }
+#bugModal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:500; align-items:center; justify-content:center; padding:20px; }
+.modal-box { background:var(--raised); border:1px solid var(--line); border-radius:16px; padding:28px; width:100%; max-width:460px; }
+.modal-title { font-size:1.1rem; font-weight:500; margin-bottom:6px; }
+.modal-sub { font-size:0.82rem; color:var(--muted); margin-bottom:24px; line-height:1.5; }
+.modal-label { display:block; font-size:0.72rem; color:var(--muted); margin-bottom:6px; letter-spacing:0.05em; text-transform:uppercase; }
+.modal-input, .modal-textarea { width:100%; padding:11px 14px; background:var(--bg); border:1px solid var(--line); border-radius:9px; color:var(--cream); font-family:'Outfit',sans-serif; font-size:0.9rem; outline:none; line-height:1.5; }
 .modal-textarea { resize:vertical; }
 .modal-actions { display:flex; gap:10px; margin-top:16px; }
-.modal-cancel { padding:12px 18px; background:none; border:1px solid var(--border-soft); color:#5f5f5f; border-radius:9px; font-family:'Outfit',sans-serif; font-size:0.9rem; cursor:pointer; }
-.modal-submit { flex:1; padding:12px; background:var(--gold); color:var(--navy); border:none; border-radius:9px; font-family:'Outfit',sans-serif; font-size:0.9rem; font-weight:600; cursor:pointer; }
-
-@media(max-width:900px) {
-  .hero { grid-template-columns:1fr; }
-  .hero-visual { max-width:620px; }
-}
-@media(max-width:640px) {
-  nav { padding:0 20px; }
-  .nav-links { display:none; }
-  .section-intro, .page-wrap, footer { padding-left:20px; padding-right:20px; }
-  .hero { padding:36px 20px 44px; gap:32px; }
-  .hero-ctas { flex-direction:column; }
-  .how { padding:0 20px 8px; }
-  .how-grid { grid-template-columns:1fr; gap:8px; }
-  .page-wrap { gap:8px; }
-  .tracker-grid { grid-template-columns:1fr; gap:8px; }
-  .card, .tracker-grid .card { grid-template-columns:1fr 92px; }
-  .card-preview { padding:10px; }
-  .card-left { border-right:none; }
-  .sv-lbl { display:none; }
-  .calc-card-desktop { display:none; }
-  .calc-list-card { display:block; }
-  footer { flex-direction:column; gap:16px; text-align:center; }
-}
+.modal-cancel { padding:12px 18px; background:none; border:1px solid var(--line); color:var(--muted); border-radius:999px; font-family:'Outfit',sans-serif; font-size:0.9rem; cursor:pointer; }
+.modal-submit { flex:1; padding:12px; background:var(--accent); color:var(--on-accent); border:none; border-radius:999px; font-family:'Outfit',sans-serif; font-size:0.9rem; font-weight:600; cursor:pointer; }
+@media (max-width:640px) { footer { flex-direction:column; text-align:center; margin-top:72px; } }
 </style>
 </head>
 <body>
+<div class="hdr"><div class="wrap">
+  <header class="top">
+    <a class="logo" href="/">VestlyFi</a>
+    <nav class="links"><a href="/calculators/">Calculators</a><a href="/create-a-diagram/">Diagrams</a><a href="/net-worth/">Net Worth Tracker</a><a href="/budget/">Budget Tracker</a></nav>
+    <a class="pill sm ghost" href="/signin/">Sign in</a>
+  </header>
+</div></div>
 
-<!-- ── NAV ── -->
-<nav>
-  <a class="nav-logo" href="/">VestlyFi</a>
-  <div class="nav-links">
-    <a href="/" class="active">Home</a>
-    <a href="/calculators/">Calculators</a>
-    <a href="/create-a-diagram/">Diagrams</a>
-    <a href="/net-worth/">Net Worth Tracker</a>
-    <a href="/account/">Account</a>
-  </div>
-</nav>
+<section class="stage" id="stage">
+  <div class="pin" id="pin">
+    <div class="intro" id="intro"><div class="wrap">
+      <div class="eyebrow">Your money in one place</div>
+      <h1>The whole picture, typed in by you.</h1>
+      <p class="muted">Net worth, budget and debts on one dashboard. You enter every number, so you always know what it means.</p>
+      <div class="ctas"><a class="pill gold" href="/signin/?mode=signup">Create free account</a><a class="pill ghost" href="/dashboard/?sample">Open the sample dashboard</a></div>
+    </div></div>
 
-<!-- ── HERO ── -->
-<section class="hero">
-  <div class="hero-copy">
-    <h1>VestlyFi Net Worth Tracker</h1>
-    <p class="hero-sub">Net worth is the one number that adds up everything: your savings, investments, and home, minus what you owe. Enter your balances whenever you check in, and VestlyFi charts where that number is heading.</p>
-    <div class="hero-ctas">
-      <a class="btn-gold" href="/net-worth/" onclick="try{gtag('event','home_cta_click',{cta:'start_tracking'})}catch(e){}">Start tracking</a>
-      <a class="btn-ghost" href="/net-worth/?demo=1" onclick="try{gtag('event','home_cta_click',{cta:'sample_dashboard'})}catch(e){}">See a sample dashboard</a>
+    <div class="viz-box" id="vizBox">
+      <canvas id="viz" aria-hidden="true"></canvas>
+
+      <div class="dash" id="dash" aria-label="A sample net worth dashboard">
+        <div class="dash-head">
+          <div>
+            <div class="wt">Net worth</div>
+            <div class="dash-num" data-nw>$230,500</div>
+            <div class="dash-chg"><b data-chg>+$80,900</b> over 11 months</div>
+          </div>
+          <div class="periods" aria-hidden="true"><span>3M</span><span>6M</span><span class="on">1Y</span><span>All</span></div>
+        </div>
+
+        <div class="dash-side">
+          <div>
+            <div class="side-head"><span>Assets</span><b data-own>$412,300</b></div>
+            <div class="side-row">Home<b>$310,000</b></div>
+            <div class="side-row">401(k)<b>$64,800</b></div>
+            <div class="side-row">Brokerage<b data-brk>$22,500</b></div>
+            <div class="side-row">Savings<b>$15,000</b></div>
+          </div>
+          <div>
+            <div class="side-head"><span>Debts</span><b class="red">$181,800</b></div>
+            <div class="side-row">Mortgage<b>$162,400</b></div>
+            <div class="side-row">Car loan<b>$12,600</b></div>
+            <div class="side-row">Student loan<b>$6,800</b></div>
+          </div>
+          <div class="side-net"><span>Net worth</span><b data-nw>$230,500</b></div>
+        </div>
+
+        <div class="dash-sum">
+          <div><span>Assets</span><b data-own>$412,300</b></div>
+          <div><span>Debts</span><b class="red">$181,800</b></div>
+        </div>
+
+        <div class="dash-foot">
+          <span class="sample-note">Sample data</span>
+          <a class="pill gold sm" href="/net-worth/">Track net worth</a>
+        </div>
+      </div>
     </div>
   </div>
-  <figure class="hero-visual">
-    <img src="/assets/home/share-card-sample-1200.webp" srcset="/assets/home/share-card-sample-800.webp 800w, /assets/home/share-card-sample-1200.webp 1200w" sizes="(max-width:900px) 92vw, 580px" width="1200" height="630" alt="Sample VestlyFi share card: net worth of $230,500, up $80,900 over 11 months, with assets and debts listed">
-    <figcaption>Sample data</figcaption>
-  </figure>
 </section>
 
-<!-- ── HOW IT WORKS ── -->
-<section class="how" aria-label="How the net worth tracker works">
-  <div class="how-grid">
-    <div class="how-item"><div class="how-num">01</div><h3>Add what you own and owe</h3><p>Bank accounts, retirement accounts, your house, your car, your loans. Whatever you want counted.</p></div>
-    <div class="how-item"><div class="how-num">02</div><h3>Update when you check in</h3><p>Type in new balances on one screen. Once a month is plenty for a clear trend line.</p></div>
-    <div class="how-item"><div class="how-num">03</div><h3>Share your progress</h3><p>Download a card like the one above. You can hide the dollar amounts and show percentages instead.</p></div>
-  </div>
-</section>
+<div class="wrap">
+  <section class="sec" id="budget">
+    <div class="sec-head"><div class="eyebrow">Budget tracker</div><h2>See every dollar as it leaves</h2></div>
+    <div class="panel" aria-label="A sample budget">
+      <div class="b-top">
+        <div style="flex:1 1 260px">
+          <div class="wt">Spent this month</div>
+          <div class="big">$2,973</div>
+          <div class="sub">of $3,600 budgeted · <b>$627 left</b></div>
+          <div class="b-bar"><i data-w="83"></i></div>
+        </div>
+        <span class="b-month">November</span>
+      </div>
+      <div class="b-grid">
+        <div>
+          <div class="wt">By category</div>
+          <div class="cat" style="--h:#7aa7ff"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></span><div class="main"><div class="top-line"><span>Housing</span><small>$1,850 of $1,850</small></div><div class="track"><span class="fill" data-w="100"></span></div></div></div>
+          <div class="cat" style="--h:#5cc28e"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h11L21 7H6.2"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg></span><div class="main"><div class="top-line"><span>Groceries</span><small>$412 of $600</small></div><div class="track"><span class="fill" data-w="69"></span></div></div></div>
+          <div class="cat" style="--h:#f0a35e"><span class="ic"><svg viewBox="0 0 24 24"><path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-2 6 0 8v10"/></svg></span><div class="main"><div class="top-line"><span>Dining</span><small>$186 of $250</small></div><div class="track"><span class="fill" data-w="74"></span></div></div></div>
+          <div class="cat" style="--h:#c79bf2"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg></span><div class="main"><div class="top-line"><span>Shopping</span><small>$233 of $400</small></div><div class="track"><span class="fill" data-w="58"></span></div></div></div>
+          <div class="cat" style="--h:#e8706a"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 16l1.5-5h11L19 16"/><path d="M4 16h16v3H4z"/><circle cx="8" cy="19" r="1"/><circle cx="16" cy="19" r="1"/></svg></span><div class="main"><div class="top-line"><span>Transport</span><small>$142 of $300</small></div><div class="track"><span class="fill" data-w="47"></span></div></div></div>
+        </div>
+        <div>
+          <div class="wt">Recent</div>
+          <div class="row"><span class="ic" style="--h:#5cc28e"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h11L21 7H6.2"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg></span><div class="main"><div class="top-line"><span>Safeway</span><span>$103.52</span></div><small>Groceries · Nov 27</small></div></div>
+          <div class="row"><span class="ic" style="--h:#f0a35e"><svg viewBox="0 0 24 24"><path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-2 6 0 8v10"/></svg></span><div class="main"><div class="top-line"><span>Chipotle</span><span>$14.85</span></div><small>Dining · Nov 26</small></div></div>
+          <div class="row"><span class="ic" style="--h:#e8706a"><svg viewBox="0 0 24 24"><path d="M5 16l1.5-5h11L19 16"/><path d="M4 16h16v3H4z"/><circle cx="8" cy="19" r="1"/><circle cx="16" cy="19" r="1"/></svg></span><div class="main"><div class="top-line"><span>Shell</span><span>$48.10</span></div><small>Transport · Nov 25</small></div></div>
+          <div class="row"><span class="ic" style="--h:#7aa7ff"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></span><div class="main"><div class="top-line"><span>Rent</span><span>$1,850.00</span></div><small><span class="loop"><svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></span>Every month · Nov 1</small></div></div>
+        </div>
+      </div>
+      <div class="b-foot">
+        <span class="sample-note">Sample data</span>
+        <a class="pill gold sm" href="/budget/">Start a budget</a>
+      </div>
+    </div>
+  </section>
 
-<!-- ── TOOLS ── -->
-<div class="section-intro">
-  <div class="section-intro-rule">
-    <div class="rule-line"></div>
-    <span>All tools</span>
-    <div class="rule-line"></div>
-  </div>
+  <section class="sec">
+    <div class="sec-head"><div class="eyebrow">More tools</div><h2>Plan the next move</h2></div>
+    <div class="list">
+      <a href="/debt-tracker/"><b>Debt tracker</b><span>Set an extra payment and watch the payoff date move closer.</span><i>→</i></a>
+      <a href="/create-a-diagram/"><b>Money diagrams</b><span>Map where your paycheck goes in a flow chart.</span><i>→</i></a>
+      <a href="/calculators/"><b>Calculators</b><span>Mortgages, retirement, FIRE, taxes and more.</span><i>→</i></a>
+    </div>
+    <div class="chips"><a href="/retirement/">Retirement</a><a href="/mortgage-payoff/">Mortgage payoff</a><a href="/coast-fire/">Coast FIRE</a><a href="/compound-interest/">Compound interest</a><a href="/house-affordability/">House affordability</a><a href="/car-affordability/">Car affordability</a><a href="/calculators/quarterly-tax/">Quarterly tax</a></div>
+  </section>
+
+  <footer>
+    <span>© 2026 VestlyFi</span>
+    <div class="footer-links">
+      <a href="/privacy/">Privacy</a>
+      <button class="btn-bug" onclick="openBugModal()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M20 8h-2.81a5.985 5.985 0 0 0-1.82-1.96L17 4.41 15.59 3l-2.17 2.17a6.002 6.002 0 0 0-2.84 0L8.41 3 7 4.41l1.62 1.63C7.88 6.55 7.33 7.22 6.81 8H4v2h2.09c-.05.33-.09.66-.09 1v1H4v2h2v1c0 .34.04.67.09 1H4v2h2.81c1.04 1.79 2.97 3 5.19 3s4.15-1.21 5.19-3H20v-2h-2.09c.05-.33.09-.66.09-1v-1h2v-2h-2v-1c0-.34-.04-.67-.09-1H20V8zm-6 8h-4v-2h4v2zm0-4h-4v-2h4v2z"/></svg>
+        Report a bug
+      </button>
+    </div>
+  </footer>
 </div>
 
-<div class="page-wrap">
-  <div class="tracker-grid">
-    <a class="card" href="/net-worth/">
-      <div class="card-left">
-        <div class="card-tag tag-nw">Net Worth</div>
-        <div class="card-title">Track your net worth</div>
-      </div>
-      <div class="card-preview">
-        <svg viewBox="0 0 180 100" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:180px;">
-          <line x1="14" y1="12" x2="172" y2="12" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
-          <line x1="14" y1="38" x2="172" y2="38" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
-          <line x1="14" y1="64" x2="172" y2="64" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
-          <line x1="14" y1="90" x2="172" y2="90" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
-          <path d="M14,86 L48,76 L82,64 L116,48 L150,30 L170,18" fill="none" stroke="#5cc28e" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-          <path d="M14,86 L48,76 L82,64 L116,48 L150,30 L170,18 L170,92 L14,92 Z" fill="rgba(92,194,142,0.08)"/>
-          <circle cx="170" cy="18" r="3.5" fill="#5cc28e" stroke="rgba(11,11,11,0.8)" stroke-width="1.5"/>
-        </svg>
-      </div>
-    </a>
-
-    <a class="card" href="/debt-tracker/">
-      <div class="card-left">
-        <div class="card-tag tag-debt">Debt Tracker</div>
-        <div class="card-title">Track your debt payoff</div>
-      </div>
-      <div class="card-preview">
-        <svg viewBox="0 0 180 100" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:180px;">
-          <line x1="14" y1="12" x2="172" y2="12" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
-          <line x1="14" y1="38" x2="172" y2="38" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
-          <line x1="14" y1="64" x2="172" y2="64" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
-          <line x1="14" y1="90" x2="172" y2="90" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
-          <path d="M14,18 L48,28 L82,42 L116,58 L150,72 L170,84" fill="none" stroke="#e8706a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-          <path d="M14,18 L48,28 L82,42 L116,58 L150,72 L170,84 L170,92 L14,92 Z" fill="rgba(232,112,106,0.08)"/>
-          <circle cx="170" cy="84" r="3.5" fill="#e8706a" stroke="rgba(11,11,11,0.8)" stroke-width="1.5"/>
-        </svg>
-      </div>
-    </a>
-  </div>
-
-  <a class="card calc-card-desktop" href="/calculators/">
-    <div class="card-left">
-      <div class="card-tag tag-calc">Calculators</div>
-      <div class="card-title">Financial calculators</div>
-    </div>
-    <div class="card-preview">
-      <svg viewBox="0 0 180 100" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:180px;">
-        <line x1="14" y1="12" x2="172" y2="12" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
-        <line x1="14" y1="38" x2="172" y2="38" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
-        <line x1="14" y1="64" x2="172" y2="64" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
-        <line x1="14" y1="90" x2="172" y2="90" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
-        <path d="M14,90 C48,88 76,78 106,64 C128,52 146,34 158,18" fill="none" stroke="#ecd9b2" stroke-width="2.5" stroke-linecap="round"/>
-        <path d="M14,90 C48,88 76,78 106,64 C128,52 146,34 158,18 L158,92 L14,92 Z" fill="rgba(236,217,178,0.07)"/>
-        <line x1="158" y1="10" x2="158" y2="92" stroke="rgba(237,237,237,0.1)" stroke-width="1" stroke-dasharray="3,3"/>
-        <circle cx="158" cy="18" r="3" fill="#ecd9b2" stroke="rgba(11,11,11,0.8)" stroke-width="1.5"/>
-        <text x="152" y="15" font-family="Outfit" font-size="7.5" fill="#ecd9b2" text-anchor="end" font-weight="500">Retire</text>
-      </svg>
-    </div>
-  </a>
-
-  <div class="calc-list-card">
-    <div class="calc-list-head">
-      <div class="card-tag tag-calc">Calculators</div>
-      <a class="calc-viewall" href="/calculators/">View all →</a>
-    </div>
-    <a class="calc-row" href="/retirement/">Retirement <span>›</span></a>
-    <a class="calc-row" href="/mortgage-payoff/">Mortgage payoff <span>›</span></a>
-    <a class="calc-row" href="/coast-fire/">Coast FIRE <span>›</span></a>
-    <a class="calc-row" href="/compound-interest/">Compound interest <span>›</span></a>
-    <a class="calc-row" href="/calculators/quarterly-tax/">Quarterly estimated tax <span>›</span></a>
-    <a class="calc-row" href="/house-affordability/">House affordability <span>›</span></a>
-    <a class="calc-row" href="/car-affordability/">Car affordability <span>›</span></a>
-  </div>
-
-  <a class="card" href="/create-a-diagram/">
-    <div class="card-left">
-      <div class="card-tag tag-diag">Diagrams</div>
-      <div class="card-title">Build a budget diagram</div>
-    </div>
-    <div class="card-preview">
-      <svg viewBox="0 0 180 100" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:180px;">
-        <rect x="14" y="10" width="9" height="80" rx="2" fill="rgba(236,217,178,0.65)"/>
-        <path d="M23,12 C58,12 58,18 90,18 L90,32 C58,32 58,26 23,26 Z" fill="rgba(92,194,142,0.2)"/>
-        <path d="M23,28 C58,28 58,40 90,40 L90,54 C58,54 58,42 23,42 Z" fill="rgba(96,165,250,0.2)"/>
-        <path d="M23,44 C58,44 58,56 90,56 L90,68 C58,68 58,56 23,56 Z" fill="rgba(251,146,60,0.2)"/>
-        <path d="M23,60 C58,60 58,72 90,72 L90,82 C58,82 58,70 23,70 Z" fill="rgba(251,191,36,0.2)"/>
-        <rect x="90" y="18" width="8" height="14" rx="2" fill="rgba(92,194,142,0.7)"/>
-        <rect x="90" y="40" width="8" height="14" rx="2" fill="rgba(96,165,250,0.7)"/>
-        <rect x="90" y="56" width="8" height="12" rx="2" fill="rgba(251,146,60,0.7)"/>
-        <rect x="90" y="72" width="8" height="10" rx="2" fill="rgba(251,191,36,0.7)"/>
-        <text class="sv-lbl" x="102" y="28" font-family="Outfit" font-size="7" fill="#757575">Housing</text>
-        <text class="sv-lbl" x="102" y="50" font-family="Outfit" font-size="7" fill="#757575">Savings</text>
-        <text class="sv-lbl" x="102" y="65" font-family="Outfit" font-size="7" fill="#757575">Food</text>
-        <text class="sv-lbl" x="102" y="80" font-family="Outfit" font-size="7" fill="#757575">Transport</text>
-      </svg>
-    </div>
-  </a>
-</div>
-
-<!-- ── FOOTER ── -->
-<footer>
-  <span>© 2026 VestlyFi</span>
-  <div class="footer-links">
-    <a href="/privacy/">Privacy</a>
-    <button class="btn-bug" onclick="openBugModal()">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M20 8h-2.81a5.985 5.985 0 0 0-1.82-1.96L17 4.41 15.59 3l-2.17 2.17a6.002 6.002 0 0 0-2.84 0L8.41 3 7 4.41l1.62 1.63C7.88 6.55 7.33 7.22 6.81 8H4v2h2.09c-.05.33-.09.66-.09 1v1H4v2h2v1c0 .34.04.67.09 1H4v2h2.81c1.04 1.79 2.97 3 5.19 3s4.15-1.21 5.19-3H20v-2h-2.09c.05-.33.09-.66.09-1v-1h2v-2h-2v-1c0-.34-.04-.67-.09-1H20V8zm-6 8h-4v-2h4v2zm0-4h-4v-2h4v2z"/></svg>
-      Report a bug
-    </button>
-  </div>
-</footer>
 
 <!-- ── BUG MODAL ── -->
 <div id="bugModal">
@@ -496,6 +393,270 @@ function openBugModal(){document.getElementById('bugDescription').value='';docum
 function closeBugModal(){document.getElementById('bugModal').style.display='none';}
 async function submitBugReport(){const description=document.getElementById('bugDescription').value.trim();const email=document.getElementById('bugEmail').value.trim();const page=document.getElementById('bugPage').value;const errEl=document.getElementById('bugErr');const btn=document.getElementById('bugSubmitBtn');if(!description){errEl.style.color='#e8706a';errEl.textContent='Please describe the bug.';return;}btn.textContent='Sending…';btn.disabled=true;errEl.textContent='';try{const res=await fetch(FORMSPREE,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({description,email:email||'Not provided',page,userAgent:navigator.userAgent})});if(res.ok){btn.textContent='Sent!';errEl.style.color='#5cc28e';errEl.textContent="Thanks, we'll look into it.";setTimeout(()=>closeBugModal(),2000);}else throw new Error();}catch(e){btn.textContent='Send Report';btn.disabled=false;errEl.style.color='#e8706a';errEl.textContent='Something went wrong. Try again or email vestlyfi@gmail.com.';}}
 document.addEventListener('DOMContentLoaded',()=>{const m=document.getElementById('bugModal');let down=false;m.addEventListener('mousedown',e=>{down=e.target===m;});m.addEventListener('click',e=>{if(e.target===m&&down)closeBugModal();down=false;});});
+</script>
+<script>
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) document.documentElement.classList.add('still');
+
+  var stage = document.getElementById('stage');
+  var pin = document.getElementById('pin');
+  var box = document.getElementById('vizBox');
+  var cv = document.getElementById('viz');
+  var ctx = cv.getContext('2d');
+  var intro = document.getElementById('intro');
+  var dash = document.getElementById('dash');
+
+  var HDR = 68;
+  var STEP = 13;          // one check-in dot every STEP points
+  var SPEED = 2.6;        // points per second while the band drifts
+  var BAND_IN = { l:0, t:20, r:0, b:0 };
+  var FIN_IN_DESK = { l:24, t:124, r:284, b:76 };
+  var FIN_IN_MOB  = { l:16, t:150, r:16, b:140 };
+
+  var W = 0, H = 0, dpr = 1, mobile = false, bandH = 140, FIN = null, windowCount = 90;
+
+  // Net worth series: a slow climb with the odd dip and the odd jump.
+  var v = [], base = 0, ev = null;
+  function gauss(){ var u=0, w=0; while(!u) u=Math.random(); while(!w) w=Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*w); }
+  function step(){
+    var last = v.length ? v[v.length-1] : 100;
+    var r = 0.0032 + gauss()*0.0045;
+    if (ev) { r += ev.r; if (--ev.n <= 0) ev = ev.next || null; }
+    else {
+      var x = Math.random();
+      if (x < 0.012) ev = { r:-0.009-Math.random()*0.005, n:5+(Math.random()*5|0), next:{ r:0.004, n:10 } };
+      else if (x < 0.022) r += 0.015 + Math.random()*0.015;
+    }
+    v.push(last*(1+r) + 0.12);
+  }
+  function val(i){ return v[i-base]; }
+  function ensure(upTo){ while (base + v.length < upTo) step(); if (v.length > 4000) { v.splice(0, 2000); base += 2000; } }
+  for (var k = 0; k < 400; k++) step();
+  var T = 300;
+
+  function clamp(x,a,b){ return x<a?a:x>b?b:x; }
+  function lerp(a,b,t){ return a+(b-a)*t; }
+  function ease(t){ return t<0.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2; }
+
+  function resize(){
+    W = box.clientWidth; H = box.clientHeight;
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+    mobile = W < 640;
+    bandH = mobile ? 96 : 140;
+    var fw = mobile ? W-24 : Math.min(1080, W-40);
+    var fh = Math.min(H - (mobile ? 24 : 56), mobile ? 600 : 540);
+    FIN = { x:(W-fw)/2, y:(H-fh)/2, w:fw, h:fh };
+    dash.style.left = FIN.x+'px'; dash.style.top = FIN.y+'px';
+    dash.style.width = FIN.w+'px'; dash.style.height = FIN.h+'px';
+    windowCount = Math.max(40, Math.round((W/2)/(mobile ? 5 : 8)));
+    ymin = null;
+    draw(performance.now(), 0);
+  }
+
+  // 0 while the hero sits at the top, 1 once the stage has scrolled through.
+  function progress(){
+    if (reduce) return 1;
+    var len = stage.offsetHeight - pin.offsetHeight;
+    if (len <= 0) return 0;
+    return clamp((HDR - stage.getBoundingClientRect().top)/len, 0, 1);
+  }
+
+  var ymin = null, ymax = null, pulses = [], lastCk = Math.floor(T/STEP);
+  var GOLD = '220,195,146', HEAD = '236,217,178', CARD = '19,19,19';
+
+  // On load the line draws itself in from the left, then starts drifting.
+  var DRAW_DELAY = 0.3, DRAW_DUR = 1.2;
+  var drawStart = Infinity, drawDone = reduce;
+  requestAnimationFrame(function(){ drawStart = performance.now(); });
+
+  // The sample net worth follows the dot. Debts stay put and assets are net
+  // worth plus debts, so the numbers always add up; Brokerage absorbs the change.
+  var OWE = 181800, BASE_NW = 230500, YEAR_AGO = 149600;
+  var v0 = null, liveNW = BASE_NW, shownNW = -1, lastNum = 0;
+  var nwEls = document.querySelectorAll('[data-nw]'), ownEls = document.querySelectorAll('[data-own]');
+  var brkEls = document.querySelectorAll('[data-brk]'), chgEls = document.querySelectorAll('[data-chg]');
+  function money(n){ return '$' + Math.round(Math.abs(n)).toLocaleString('en-US'); }
+  function setAll(els, s){ for (var q = 0; q < els.length; q++) els[q].textContent = s; }
+  function updateNumbers(now){
+    if (now - lastNum < 110) return;
+    lastNum = now;
+    var nw = Math.round(liveNW);
+    if (nw === shownNW) return;
+    shownNW = nw;
+    setAll(nwEls, money(nw));
+    setAll(ownEls, money(nw + OWE));
+    setAll(brkEls, money(22500 + nw - BASE_NW));
+    var chg = nw - YEAR_AGO;
+    setAll(chgEls, (chg < 0 ? '−' : '+') + money(chg));
+  }
+
+  function draw(now, dt){
+    var p = progress();
+    // The band grows over the first 60% of the stage; the rest holds the
+    // finished dashboard on screen before the page moves on.
+    var g = ease(clamp((p-0.04)/0.56, 0, 1));
+
+    var drawIn = 1;
+    if (!drawDone) {
+      drawIn = p > 0.01 ? 1 : drawStart === Infinity ? 0 : clamp(((now-drawStart)/1000 - DRAW_DELAY)/DRAW_DUR, 0, 1);
+      if (drawIn >= 1) drawDone = true;
+    }
+
+    T += (reduce || !drawDone ? 0 : SPEED*Math.pow(1-g, 1.5)) * dt;
+    ensure(Math.ceil(T) + 3);
+
+    var band = { x:0, y:H-bandH, w:W, h:bandH };
+    var card = { x:lerp(band.x,FIN.x,g), y:lerp(band.y,FIN.y,g), w:lerp(band.w,FIN.w,g), h:lerp(band.h,FIN.h,g) };
+    var fin = mobile ? FIN_IN_MOB : FIN_IN_DESK;
+    var ins = { l:lerp(BAND_IN.l,fin.l,g), t:lerp(BAND_IN.t,fin.t,g), r:lerp(BAND_IN.r,fin.r,g), b:lerp(BAND_IN.b,fin.b,g) };
+    var plot = { x:card.x+ins.l, y:card.y+ins.t, w:card.w-ins.l-ins.r, h:card.h-ins.t-ins.b };
+
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,W,H);
+
+    if (g > 0.002) {
+      ctx.beginPath();
+      ctx.roundRect(card.x+0.5, card.y+0.5, card.w-1, card.h-1, 14*g);
+      ctx.fillStyle = 'rgba('+CARD+','+g+')'; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,'+(0.07*g)+')'; ctx.lineWidth = 1; ctx.stroke();
+    }
+
+    ctx.save();
+    ctx.beginPath(); ctx.rect(card.x, card.y, card.w, card.h); ctx.clip();
+
+    // The head sits mid-screen in the band and moves to the right edge as
+    // the chart fills the dashboard.
+    var anchor = 0.5 + 0.5*g;
+    var headX = plot.x + plot.w*anchor;
+    var dx = (plot.w*anchor)/windowCount;
+    var i1 = Math.floor(T), frac = T - i1;
+    var i0 = Math.max(base, i1 - windowCount - 1);
+    var headV = lerp(val(i1), val(i1+1), frac);
+    if (v0 === null) v0 = headV;
+    liveNW = BASE_NW * Math.pow(headV/v0, 0.15);
+
+    var lo = headV, hi = headV;
+    for (var i = i0; i <= i1; i++) { var vi = val(i); if (vi < lo) lo = vi; if (vi > hi) hi = vi; }
+    var minSpan = hi * lerp(0.10, 0.22, g);
+    if (hi - lo < minSpan) lo = hi - minSpan;
+    var pad = (hi-lo)*0.14 || 1;
+    if (ymin === null || dt === 0) { ymin = lo-pad; ymax = hi+pad; }
+    else { var kk = 1 - Math.exp(-dt*2.5); ymin += (lo-pad-ymin)*kk; ymax += (hi+pad-ymax)*kk; }
+    function Y(val_){ return plot.y + plot.h*(1-(val_-ymin)/(ymax-ymin)); }
+    function X(i_){ return headX - (T-i_)*dx; }
+
+    var pts = [];
+    for (i = i0; i <= i1; i++) pts.push([X(i), Y(val(i))]);
+    var headY = Y(headV);
+    pts.push([headX, headY]);
+
+    var hx = headX, hy = headY;
+    if (drawIn < 1) {
+      var de = 1 - Math.pow(1-drawIn, 3);
+      hx = plot.x + (headX-plot.x)*de;
+      hy = pts[0][1];
+      for (i = 1; i < pts.length; i++) {
+        if (pts[i][0] >= hx) {
+          var s0 = pts[i-1], s1 = pts[i], f = s1[0] > s0[0] ? (hx-s0[0])/(s1[0]-s0[0]) : 1;
+          hy = lerp(s0[1], s1[1], clamp(f,0,1));
+          break;
+        }
+      }
+    }
+    ctx.save();
+    ctx.beginPath(); ctx.rect(card.x, card.y, Math.max(0, hx-card.x), card.h); ctx.clip();
+
+    var fill = ctx.createLinearGradient(0, plot.y, 0, plot.y+plot.h);
+    fill.addColorStop(0, 'rgba('+GOLD+','+(0.14+0.06*g)+')');
+    fill.addColorStop(1, 'rgba('+GOLD+',0)');
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], plot.y+plot.h);
+    for (i = 0; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.lineTo(headX, plot.y+plot.h); ctx.closePath();
+    ctx.fillStyle = fill; ctx.fill();
+
+    var lg = ctx.createLinearGradient(plot.x, 0, headX, 0);
+    lg.addColorStop(0, 'rgba('+GOLD+','+g+')');
+    lg.addColorStop(Math.max(0.001, 0.35*(1-g)), 'rgba('+GOLD+',1)');
+    lg.addColorStop(1, 'rgba('+HEAD+',1)');
+    ctx.beginPath();
+    for (i = 0; i < pts.length; i++) i ? ctx.lineTo(pts[i][0], pts[i][1]) : ctx.moveTo(pts[i][0], pts[i][1]);
+    ctx.strokeStyle = lg; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
+
+    // Monthly check-in dots, and a ring when a new one lands at the head.
+    var ck = Math.floor(T/STEP);
+    if (ck > lastCk) { lastCk = ck; if (!reduce) pulses.push({ i:ck*STEP, t:0 }); }
+    for (i = Math.ceil(i0/STEP)*STEP; i <= i1; i += STEP) {
+      var cx = X(i), cy = Y(val(i));
+      var a = g + (1-g)*clamp((cx-plot.x)/(plot.w*anchor*0.35), 0, 1);
+      ctx.beginPath(); ctx.arc(cx, cy, 2.4, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba('+CARD+','+a+')'; ctx.fill();
+      ctx.strokeStyle = 'rgba('+GOLD+','+a+')'; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+    for (i = pulses.length-1; i >= 0; i--) {
+      var pu = pulses[i]; pu.t += dt;
+      if (pu.t > 0.9 || pu.i < base) { pulses.splice(i,1); continue; }
+      ctx.beginPath(); ctx.arc(X(pu.i), Y(val(pu.i)), 3 + pu.t*16, 0, Math.PI*2);
+      ctx.strokeStyle = 'rgba('+HEAD+','+(0.55*(1-pu.t/0.9))+')'; ctx.lineWidth = 1.2; ctx.stroke();
+    }
+    ctx.restore();
+
+    // Glowing head.
+    ctx.globalAlpha = clamp(drawIn*6, 0, 1);
+    var beat = reduce ? 0.5 : 0.5 + 0.5*Math.sin(now/600);
+    var halo = ctx.createRadialGradient(hx, hy, 0, hx, hy, 12 + 5*beat);
+    halo.addColorStop(0, 'rgba('+HEAD+',0.45)');
+    halo.addColorStop(1, 'rgba('+HEAD+',0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath(); ctx.arc(hx, hy, 12 + 5*beat, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(hx, hy, 3.6, 0, Math.PI*2);
+    ctx.fillStyle = 'rgb('+HEAD+')'; ctx.fill();
+    ctx.restore();
+    ctx.globalAlpha = 1;
+
+    // The hero fades and lifts away; the dashboard text fades in at the end.
+    if (!reduce) {
+      var io = 1 - clamp(p/0.2, 0, 1);
+      intro.style.opacity = io;
+      intro.style.transform = 'translateY(' + (-p*120) + 'px)';
+      intro.style.visibility = io > 0.01 ? 'visible' : 'hidden';
+    }
+    var od = reduce ? 1 : clamp((p-0.54)/0.12, 0, 1);
+    dash.style.opacity = od;
+    dash.style.visibility = od > 0.01 ? 'visible' : 'hidden';
+    updateNumbers(now);
+  }
+
+  // Run only while the stage is on screen and the tab is visible.
+  var running = false, onScreen = true, last = 0;
+  function loop(now){
+    if (!running) return;
+    var dt = Math.min(0.05, (now-last)/1000); last = now;
+    draw(now, dt);
+    requestAnimationFrame(loop);
+  }
+  function setRunning(){
+    var want = !reduce && onScreen && !document.hidden;
+    if (want && !running) { running = true; last = performance.now(); requestAnimationFrame(loop); }
+    else if (!want) running = false;
+  }
+  new IntersectionObserver(function(es){ onScreen = es[0].isIntersecting; setRunning(); }).observe(stage);
+  document.addEventListener('visibilitychange', setRunning);
+  new ResizeObserver(resize).observe(box);
+  resize();
+  setRunning();
+
+  // Budget bars fill when the panel scrolls into view.
+  var bars = document.querySelectorAll('#budget [data-w]');
+  function fillBars(){ for (var q = 0; q < bars.length; q++) bars[q].style.width = bars[q].getAttribute('data-w') + '%'; }
+  if (reduce || !('IntersectionObserver' in window)) fillBars();
+  else {
+    var bo = new IntersectionObserver(function(es){ if (es[0].isIntersecting) { fillBars(); bo.disconnect(); } }, { threshold:0.25 });
+    bo.observe(document.querySelector('#budget .panel'));
+  }
+})();
 </script>
 </body>
 </html>
