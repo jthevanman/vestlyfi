@@ -82,7 +82,7 @@
     { items:[['dashboard', 'Dashboard', '/dashboard/', 'Beta']] },
     { cap:'Trackers', items:[
       ['networth', 'Net worth', '/net-worth/', null, [['Update values', 'update'], ['Add asset or liability', 'add'], ['Share my net worth', 'share']]],
-      ['budget', 'Budget', '/budget/', 'Beta', [['Add spending', 'spent'], ['Add income', 'received'], ['Categories & targets', 'manage']]],
+      ['budget', 'Budget', '/budget/', null, [['Add spending', 'spent'], ['Add income', 'received'], ['Categories & targets', 'manage']]],
       ['debts', 'Debts', '/debt-tracker/', null, [['Add a debt', 'add'], ['Share my progress', 'share']]],
     ] },
   ];
