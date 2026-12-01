@@ -265,6 +265,17 @@ input, select { font-family:inherit; }
 .sum-note.saving { color:var(--green); }
 .sum-value.neg { color:var(--red); }
 .sum-note { font-size:0.72rem; color:var(--muted); margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+/* Net this month: income minus spent, the bottom line under the four figures.
+   Money sent to savings isn't spending, so it counts toward the net. */
+.net-row { display:flex; align-items:center; justify-content:space-between; gap:12px; border-top:1px solid var(--line); padding:14px 0 6px; }
+.net-row .sum-label { margin-bottom:0; }
+.net-row .net-l { min-width:0; }
+.net-pct { font-size:0.78rem; color:var(--cream-dim); margin-top:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.net-pct b { color:var(--cream); font-weight:500; }
+.net-pct b.neg { color:var(--red); }
+.net-value { font-family:var(--font-display); font-size:1.9rem; font-weight:500; letter-spacing:-0.01em; white-space:nowrap; }
+.net-value.pos { color:var(--green); }
+.net-value.neg { color:var(--red); }
 
 /* Sections are open: a title over a hairline, no box. */
 .card { margin-bottom:0; }
@@ -648,6 +659,8 @@ input, select { font-family:inherit; }
   .summary { grid-template-columns:repeat(2, minmax(0,1fr)); }
   .sum-item:nth-child(3) { border-left:none; padding-left:0; }
   .sum-item:nth-child(n+3) { border-top:1px solid var(--line); }
+  .net-value { font-size:1.5rem; }
+  .net-pct { font-size:0.74rem; }
 }
 
 /* Desktop: the shared left menu (assets/app-nav.js) carries the logo. */
@@ -736,6 +749,10 @@ input, select { font-family:inherit; }
       <div class="sum-item"><div class="sum-label">Spent</div><div class="sum-value" id="sSpent"></div></div>
       <div class="sum-item"><div class="sum-label">Saved &amp; invested</div><div class="sum-value" id="sSaved"></div><div class="sum-note" id="sRate"></div></div>
       <div class="sum-item"><div class="sum-label">Money out</div><div class="sum-value" id="sOut"></div></div>
+    </div>
+    <div class="net-row">
+      <div class="net-l"><div class="sum-label">Net this month</div><div class="net-pct" id="sNetPct"></div></div>
+      <div class="net-value" id="sNet"></div>
     </div>
     </section>
 
@@ -1115,6 +1132,16 @@ function render(){
   document.getElementById('sRate').textContent = income > 0 && toSaving > 0.5 ? Math.round(toSaving / income * 100) + '% of income' : '';
   // Money out = everything that left: spending plus money sent to savings/investing.
   document.getElementById('sOut').textContent = moneyWhole(spent + toSaving);
+  // Net = income minus spent. A good month shows the share of income kept;
+  // an over month shows the share spent. No % without income to divide by.
+  const net = Math.round(income - spent);
+  const nv = document.getElementById('sNet');
+  nv.textContent = (net > 0 ? '+' : net < 0 ? '−' : '') + moneyWhole(Math.abs(net));
+  nv.className = 'net-value' + (net > 0 ? ' pos' : net < 0 ? ' neg' : '');
+  const np = document.getElementById('sNetPct');
+  np.innerHTML = income <= 0 ? ''
+    : net >= 0 ? `Kept <b>${Math.round(net / income * 100)}%</b> of income`
+    : `Spent <b class="neg">${Math.round(spent / income * 100)}%</b> of income`;
 
   renderBreakdown();
   renderTxList();
