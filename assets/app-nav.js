@@ -79,7 +79,7 @@
   };
   // [key, label, href, badge, quick actions as [label, action]]
   const NAV = [
-    { items:[['dashboard', 'Dashboard', '/dashboard/', 'Beta']] },
+    { items:[['dashboard', 'Dashboard', '/dashboard/', null]] },
     { cap:'Trackers', items:[
       ['networth', 'Net worth', '/net-worth/', null, [['Update values', 'update'], ['Add asset or liability', 'add'], ['Share my net worth', 'share']]],
       ['budget', 'Budget', '/budget/', null, [['Add spending', 'spent'], ['Add income', 'received'], ['Categories & targets', 'manage']]],
