@@ -981,9 +981,10 @@ function installDismissed(){ try { return localStorage.getItem(INSTALL_DISMISSED
 function syncInstallUI(force){
   document.getElementById('installMenuItem').classList.toggle('hidden', !canInstall());
   const card = document.getElementById('installCard');
-  const hasTx = recentTx.length > 0 || monthTx.length > 0;
+  // Phones see it from the first signed-in visit (not only after a first
+  // transaction), so a new device gets the steps right away. Never in the sample.
   const onPhone = matchMedia('(pointer:coarse)').matches;
-  const show = canInstall() && (force || (onPhone && hasTx && !installDismissed()));
+  const show = canInstall() && !sample && (force || (onPhone && !installDismissed()));
   if (show) document.getElementById('installActions').innerHTML = installPrompt
     ? '<button class="btn btn-gold" onclick="installApp()">Install</button>'
     : `<ol class="ic-steps"><li><span class="ic-num">1</span>Tap <b>Share</b> ${SHARE_GLYPH} at the top</li><li><span class="ic-num">2</span>Tap <b>View More</b></li><li><span class="ic-num">3</span>Tap <b>Add to Home Screen</b> ${ADD_GLYPH}</li></ol>`
