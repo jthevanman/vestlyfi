@@ -2095,7 +2095,6 @@ async function renderShareCanvas(snapshots){
   const money=v=>priv?(base?Math.round(v/base*100)+'%':'•••'):fmtMoney(v);
   // ── BACKGROUND ──
   const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#1b1b1b');bg.addColorStop(1,'#0b0b0b');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
-  ctx.strokeStyle='rgba(92,194,142,0.42)';ctx.lineWidth=2;ctx.strokeRect(1,1,W-2,H-2);
   ctx.textBaseline='alphabetic';ctx.textAlign='left';
   // ── HEADER ──
   ctx.font='700 30px "Exo 2",sans-serif';ctx.fillStyle=GOLD;ctx.fillText('VestlyFi',PAD,52);
