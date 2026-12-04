@@ -144,6 +144,9 @@ body { overflow-x:hidden; }
 /* All hero buttons match: no one choice is pushed. The hairline keeps them
    visible in light mode, where the gray fill is close to the page. */
 .ctas .pill { box-shadow:inset 0 0 0 1px var(--line); }
+/* Light mode: every hero button takes the filled accent look instead. */
+:root[data-theme="light"] .ctas .pill { background:var(--accent); color:var(--on-accent); box-shadow:none; }
+:root[data-theme="light"] .ctas .pill:hover { background:var(--accent-light); }
 
 /* ── Net worth dashboard, laid out at the card's final size and faded in at
    the end. The canvas draws the card and the chart under it. ── */
