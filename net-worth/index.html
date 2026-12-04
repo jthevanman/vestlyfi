@@ -67,12 +67,70 @@ body {
 
 
 /* ══ AUTH ══ */
-#authScreen {
-  min-height:100vh; display:flex; flex-direction:column; align-items:center;
-  justify-content:center; padding:24px; position:relative; z-index:1;
-}
-.auth-panel { width:100%; max-width:420px; }
-.auth-faq { width:100%; max-width:560px; margin:72px auto 8px; }
+#authScreen { min-height:100vh; display:flex; justify-content:center; padding:20px 16px 40px; position:relative; z-index:1; }
+/* Landing: what a signed-out visitor sees. Same layout as the budget
+   tracker's: pictures of the real tracker, drawn from the sample dashboard,
+   with as few words as possible. The FAQ and comparison sit below. */
+.landing { width:100%; max-width:1040px; }
+.land-top { display:flex; align-items:center; justify-content:space-between; }
+.land-brand { font-family:'Exo 2',sans-serif; font-size:1.15rem; color:var(--gold); text-decoration:none; }
+.land-signin { color:var(--cream-dim); font-size:0.9rem; text-decoration:none; padding:8px 4px; }
+.land-signin:hover { color:var(--cream); }
+.land-hero { display:grid; grid-template-columns:minmax(0,1fr); gap:32px; margin-top:36px; align-items:center; }
+@media (min-width:900px) { .land-hero { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:56px; margin-top:64px; } }
+.land-eyebrow { font-size:0.7rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--gold); font-weight:600; }
+.land-title { font-size:clamp(1.7rem, 4vw, 2.5rem); font-weight:500; line-height:1.15; letter-spacing:-0.015em; margin:12px 0 28px; }
+.land-ctas { display:flex; flex-wrap:wrap; gap:10px; }
+.land-btn { display:inline-flex; align-items:center; justify-content:center; height:48px; padding:0 22px; border:none; border-radius:999px; font-family:'Outfit',sans-serif; font-size:0.92rem; font-weight:600; text-decoration:none; cursor:pointer; transition:background .15s, color .15s; }
+.land-btn.gold { background:var(--gold); color:var(--on-accent); }
+.land-btn.gold:hover { background:var(--gold-light); }
+.land-btn.ghost { background:var(--surface); color:var(--cream-dim); font-weight:500; }
+.land-btn.ghost:hover { background:var(--surface-2); color:var(--cream); }
+/* Preview cards: the tracker's own look, not clickable */
+.lv { background:var(--bg); border-radius:8px; box-shadow:var(--shadow); padding:18px; pointer-events:none; user-select:none; }
+.lv-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.lv-month { font-size:1.05rem; font-weight:500; }
+.lv-tag { font-size:0.62rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:2px 8px; }
+.lv-k { font-size:0.62rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); }
+.lv-k.gold { color:var(--gold); }
+.lv-nw { font-size:2.3rem; font-weight:500; letter-spacing:-0.01em; margin-top:4px; }
+.lv-sub { font-size:0.84rem; margin-top:2px; color:var(--green); }
+.lv-spark { display:block; width:100%; height:84px; margin:14px 0 4px; }
+.lv-spark path { vector-effect:non-scaling-stroke; }
+.lv-axis { display:flex; justify-content:space-between; font-size:0.68rem; color:var(--muted); padding-bottom:14px; border-bottom:1px solid var(--line); margin-bottom:14px; }
+.lv-stats { display:grid; grid-template-columns:1fr 1fr; gap:14px 18px; }
+.lv-v { font-size:1.35rem; font-weight:500; margin-top:3px; }
+.lv-v.up { color:var(--green); }
+.lv-v.down { color:var(--red); }
+.lv-row { display:flex; align-items:center; gap:12px; padding:10px 0; }
+.lv-row + .lv-row { border-top:1px solid var(--line); }
+.lv-main { flex:1; min-width:0; }
+.lv-top { display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:0.9rem; }
+.lv-top span:last-child { font-weight:500; white-space:nowrap; }
+.lv-meta { font-size:0.74rem; color:var(--muted); margin-top:2px; }
+.lv-meta.up { color:var(--green); }
+.lv-input { flex-shrink:0; min-width:104px; padding:8px 12px; border-radius:10px; background:var(--surface); font-size:0.86rem; text-align:right; }
+.lv-save { margin-top:14px; height:40px; border-radius:999px; background:var(--gold); color:var(--on-accent); display:flex; align-items:center; justify-content:center; font-size:0.85rem; font-weight:600; }
+.lv-total { display:flex; justify-content:space-between; align-items:baseline; padding-top:12px; margin-top:2px; border-top:1px solid var(--line); font-size:0.9rem; }
+.lv-total span:last-child { color:var(--green); font-weight:500; }
+.lv-bar { display:flex; height:22px; border-radius:6px; overflow:hidden; gap:2px; margin:16px 0 8px; }
+.lv-bar div { display:flex; align-items:center; justify-content:center; font-size:0.66rem; font-weight:600; }
+.lv-bar .a { background:var(--green); color:var(--on-green); }
+.lv-bar .l { background:var(--red); color:var(--on-red); }
+.lv-eq { font-size:0.8rem; color:var(--cream-dim); }
+.lv-eq b { font-weight:500; }
+.lv-eq .a { color:var(--green); }
+.lv-eq .l { color:var(--red); }
+.lv-foot { display:flex; justify-content:space-between; margin-top:16px; padding-top:12px; border-top:1px solid var(--line); font-size:0.68rem; color:var(--muted); }
+.lv-foot .brand { font-family:'Exo 2',sans-serif; color:var(--gold); }
+.land-tiles { display:grid; grid-template-columns:minmax(0,1fr); gap:28px; margin-top:64px; }
+@media (min-width:760px) { .land-tiles { grid-template-columns:repeat(3, minmax(0,1fr)); gap:20px; } }
+.tile-cap { font-size:1rem; font-weight:500; margin-bottom:12px; }
+.tile-wrap { display:flex; flex-direction:column; }
+.tile-wrap .lv { flex:1; display:flex; flex-direction:column; justify-content:center; }
+.land-close { margin:88px auto 40px; max-width:620px; text-align:center; }
+.land-close p { font-size:clamp(1.1rem, 2.4vw, 1.35rem); line-height:1.5; color:var(--cream); margin-bottom:26px; }
+.auth-faq { width:100%; max-width:620px; margin:72px auto 8px; }
 .auth-faq h2 { font-size:1.15rem; font-weight:400; margin-bottom:18px; text-align:center; color:var(--cream); }
 .auth-faq-item { border-top:1px solid var(--border-soft); padding:16px 2px; }
 .auth-faq-item h3 { font-size:0.92rem; font-weight:500; color:var(--cream); margin-bottom:7px; }
@@ -92,10 +150,6 @@ body {
 /* the holdings-table mobile rule hides every table's 5th/6th column; keep ours */
 .compare-table th:nth-child(5), .compare-table td:nth-child(5) { display:table-cell; }
 .compare-note { font-size:0.74rem; color:var(--muted); line-height:1.6; margin-top:12px; }
-.auth-logo { font-family:'Exo 2',sans-serif; font-size:1.1rem; color:var(--gold); text-decoration:none; display:block; margin-bottom:40px; }
-.auth-heading { font-size:1.9rem; font-weight:300; line-height:1.2; margin-bottom:8px; }
-.auth-heading em { color:var(--gold-light); font-style:italic; }
-.auth-sub { font-size:0.85rem; color:var(--muted); line-height:1.65; margin-bottom:32px; }
 .auth-tabs { display:flex; border-bottom:1px solid var(--border-soft); margin-bottom:28px; }
 .auth-tab { flex:1; padding:10px; text-align:center; font-size:0.82rem; font-weight:400; color:var(--muted); background:none; border:none; border-bottom:2px solid transparent; margin-bottom:-1px; cursor:pointer; transition:all .15s; font-family:'Outfit',sans-serif; }
 .auth-tab.active { color:var(--cream); border-bottom-color:var(--gold); }
@@ -119,12 +173,6 @@ body {
 .auth-link:hover { color:var(--gold-light); }
 .auth-form-title { font-size:1.2rem; font-weight:400; margin-bottom:6px; }
 .auth-form-sub { font-size:0.8rem; color:var(--muted); line-height:1.6; margin-bottom:22px; }
-.demo-entry { margin-top:26px; padding-top:22px; border-top:1px solid var(--border-soft); text-align:center; }
-.demo-entry p { font-size:0.78rem; color:var(--muted); margin-bottom:10px; }
-.btn-demo { width:100%; padding:12px; background:none; color:var(--gold-light); border:1px solid var(--border); border-radius:10px; font-family:'Outfit',sans-serif; font-size:0.86rem; font-weight:500; cursor:pointer; transition:border-color .15s, background .15s; }
-.btn-demo:hover { border-color:var(--gold); background:var(--gold-dim); }
-.auth-ctas { display:flex; flex-direction:column; gap:10px; }
-.auth-ctas a { display:block; text-align:center; text-decoration:none; margin-top:0; }
 .demo-banner { display:none; align-items:center; gap:14px; flex-wrap:wrap; padding:14px 18px; margin-bottom:20px; background:var(--gold-dim); border:1px solid var(--border); border-radius:12px; font-size:0.84rem; color:var(--cream-dim); }
 .demo-banner strong { color:var(--cream); font-weight:500; }
 .demo-banner-text { flex:1; min-width:200px; line-height:1.5; }
@@ -560,19 +608,31 @@ tbody td.name-cell { color:var(--cream); font-weight:400; }
 
 <!-- ══ AUTH ══ -->
 <div id="authScreen">
-  <div class="auth-panel">
-    <a class="auth-logo" href="/">VestlyFi</a>
-    <h1 class="auth-heading">Track your net worth <em>over time</em></h1>
-    <p class="auth-sub">Log your assets and liabilities each month. Watch your net worth grow. Your data is saved securely to your account.</p>
-    <div class="auth-ctas">
-      <a class="btn-auth" id="ctaSignup" href="/signin/?mode=signup&amp;next=%2Fnet-worth%2F">Create free account</a>
-      <a class="btn-demo" id="ctaSignin" href="/signin/?mode=signin&amp;next=%2Fnet-worth%2F">Sign in</a>
+  <div class="landing">
+  <header class="land-top">
+    <a class="land-brand" href="/">VestlyFi</a>
+    <a class="land-signin" id="ctaSignin" href="/signin/?mode=signin&amp;next=%2Fnet-worth%2F">Sign in</a>
+  </header>
+
+  <section class="land-hero">
+    <div>
+      <div class="land-eyebrow">Net worth tracker</div>
+      <h1 class="land-title">Track your whole net worth in one place, without linking a bank.</h1>
+      <div class="land-ctas">
+        <a class="land-btn gold" id="ctaSignup" href="/signin/?mode=signup&amp;next=%2Fnet-worth%2F">Create free account</a>
+        <button class="land-btn ghost" type="button" onclick="startDemo()">See a sample dashboard</button>
+      </div>
     </div>
-    <div class="demo-entry" id="demoEntry">
-      <p>Not ready to sign up?</p>
-      <button type="button" class="btn-demo" onclick="startDemo()">See a sample dashboard</button>
-    </div>
-  </div>
+    <div id="landHero" aria-label="A sample month in the net worth tracker"></div>
+  </section>
+
+  <section class="land-tiles" id="landTiles"></section>
+
+  <section class="land-close">
+    <p>Apps that link to your bank fill in your balances for you, which makes it easy to stop looking. Typing them in once a month takes a few minutes and keeps you close to the numbers.</p>
+    <a class="land-btn gold" id="ctaSignup2" href="/signin/?mode=signup&amp;next=%2Fnet-worth%2F">Create free account</a>
+  </section>
+
   <section class="auth-faq">
     <h2>Net worth tracker: common questions</h2>
     <div class="auth-faq-item">
@@ -623,6 +683,7 @@ tbody td.name-cell { color:var(--cream); font-weight:400; }
     </div>
     <p class="compare-note">If you want automatic syncing and budgeting on top, Monarch is a polished paid option. But if the job is tracking your net worth, watching the trend, and sharing your progress, VestlyFi does it for free with no bank login involved.</p>
   </section>
+  </div>
 </div>
 
 <!-- ══ APP ══ -->
@@ -1063,11 +1124,12 @@ function dismissNewLook(){
 }
 function fromReminder(){const q=new URLSearchParams(location.search);return q.has('update')||q.get('utm_campaign')==='nw-monthly';}
 document.getElementById('ctaSignup').href=signinHref('signup');
+document.getElementById('ctaSignup2').href=signinHref('signup');
 document.getElementById('ctaSignin').href=signinHref('signin');
 document.getElementById('entryValue').addEventListener('keydown',e=>{if(e.key==='Enter')saveEntry();});
 document.getElementById('entryCategory').addEventListener('keydown',e=>{if(e.key==='Enter')saveEntry();});
 async function signOut(){await sb.auth.signOut();}
-function showAuth(){document.getElementById('authScreen').style.display='flex';document.getElementById('appScreen').style.display='none';}
+function showAuth(){renderLanding();document.getElementById('authScreen').style.display='flex';document.getElementById('appScreen').style.display='none';}
 function showApp(){document.getElementById('authScreen').style.display='none';document.getElementById('appScreen').style.display='block';}
 function setUserChip(){if(!currentUser)return;document.getElementById('userEmail').textContent=currentUser.email||'';}
 /* Account menu */
@@ -1154,6 +1216,55 @@ function buildDemoEntries(){
     }
   }
   return out;
+}
+
+// The landing page's pictures: the sample dashboard's year, drawn in the
+// tracker's own look. Every picture that shows a net worth also shows the
+// debts subtracted to reach it. Drawn once, and never touches allEntries.
+let landingDrawn=false;
+function renderLanding(){
+  if(landingDrawn)return;landingDrawn=true;
+  const E=buildDemoEntries(),months=[...new Set(E.map(e=>e.date.slice(0,7)))].sort();
+  const sum=(m,type)=>E.filter(e=>e.date.startsWith(m)&&e.type===type).reduce((t,e)=>t+e.value,0);
+  const snaps=months.map(m=>{const a=sum(m,'asset'),l=sum(m,'liability');return{month:m,assets:a,liabilities:l,netWorth:a-l};});
+  const first=snaps[0],prev=snaps[snaps.length-2],last=snaps[snaps.length-1];
+  const val=(m,cat)=>(E.find(e=>e.date.startsWith(m)&&e.category===cat)||{}).value||0;
+  const signed=n=>`${n>=0?'+':'-'}${fmtMoney(Math.abs(n))}`;
+  const monthLong=m=>new Date(+m.slice(0,4),+m.slice(5,7)-1,1).toLocaleDateString(VestlyCurrency.locale(),{month:'long',year:'numeric'});
+  const monthShort=m=>new Date(+m.slice(0,4),+m.slice(5,7)-1,1).toLocaleDateString(VestlyCurrency.locale(),{month:'long'});
+  // Hero: this month's net worth, the year's trend, and what it is made of.
+  const W=300,H=84,nws=snaps.map(s=>s.netWorth),lo=Math.min(...nws),hi=Math.max(...nws);
+  const pts=nws.map((v,i)=>[i/(nws.length-1)*W,H-4-(v-lo)/(hi-lo||1)*(H-12)]);
+  const line=pts.map((p,i)=>`${i?'L':'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+  document.getElementById('landHero').innerHTML=`<div class="lv">
+    <div class="lv-head"><span class="lv-month">${monthLong(last.month)}</span><span class="lv-tag">Sample</span></div>
+    <div class="lv-k gold">Net worth</div>
+    <div class="lv-nw">${fmtMoney(last.netWorth)}</div>
+    <div class="lv-sub">${signed(last.netWorth-prev.netWorth)} since ${monthShort(prev.month)}</div>
+    <svg class="lv-spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="lvFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--gold)" stop-opacity="0.22"/><stop offset="1" stop-color="var(--gold)" stop-opacity="0"/></linearGradient></defs>
+      <path d="${line} L${W} ${H} L0 ${H} Z" fill="url(#lvFill)"/>
+      <path d="${line}" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    </svg>
+    <div class="lv-axis"><span>${fmtMonthLabel(first.month)}</span><span>${fmtMonthLabel(last.month)}</span></div>
+    <div class="lv-stats">
+      <div><div class="lv-k">Assets</div><div class="lv-v up">${fmtMoney(last.assets)}</div></div>
+      <div><div class="lv-k">Debts</div><div class="lv-v down">-${fmtMoney(last.liabilities)}</div></div>
+    </div>
+  </div>`;
+  // Three tiles: the monthly update, debts going down, the share card.
+  const upd=[['Cash & Savings','Asset'],['401k','Asset'],['Mortgage','Debt · tied to Home']];
+  const updTile=`<div class="lv">${upd.map(([c,sub])=>`<div class="lv-row"><div class="lv-main"><div class="lv-top"><span>${escHtml(c)}</span></div><div class="lv-meta">${escHtml(sub)}</div></div><div class="lv-input">${fmtMoney(val(last.month,c))}</div></div>`).join('')}<div class="lv-save">Save all</div></div>`;
+  // Every sample debt is listed, so the rows add up to the total under them.
+  const debts=['Mortgage','Auto Loan','Student Loan','Credit Card'],paidAll=first.liabilities-last.liabilities;
+  const debtTile=`<div class="lv">${debts.map(c=>`<div class="lv-row"><div class="lv-main"><div class="lv-top"><span>${escHtml(c)}</span><span>${fmtMoney(val(last.month,c))}</span></div><div class="lv-meta up">${fmtMoney(val(first.month,c)-val(last.month,c))} paid off this year</div></div></div>`).join('')}<div class="lv-total"><span>Debt paid off</span><span>${fmtMoney(paidAll)}</span></div></div>`;
+  const tot=last.assets+last.liabilities,aPct=Math.round(last.assets/tot*100);
+  const shareTile=`<div class="lv"><div class="lv-k gold">Net worth</div><div class="lv-nw">${fmtMoney(last.netWorth)}</div><div class="lv-sub">${signed(last.netWorth-first.netWorth)} over the past year</div>
+    <div class="lv-bar"><div class="a" style="flex:${last.assets}">${aPct}%</div><div class="l" style="flex:${last.liabilities}">${100-aPct}%</div></div>
+    <div class="lv-eq"><span class="a">Assets</span> <b>${fmtMoney(last.assets)}</b> minus <span class="l">debts</span> <b>${fmtMoney(last.liabilities)}</b></div>
+    <div class="lv-foot"><span>${fmtMonthLabel(first.month)} to ${fmtMonthLabel(last.month)}</span><span class="brand">VestlyFi</span></div></div>`;
+  document.getElementById('landTiles').innerHTML=[[updTile,'Update in a few minutes'],[debtTile,'Watch debts shrink'],[shareTile,'Share your progress']]
+    .map(([v,cap])=>`<div class="tile-wrap"><div class="tile-cap">${cap}</div>${v}</div>`).join('');
 }
 
 function startDemo(){
