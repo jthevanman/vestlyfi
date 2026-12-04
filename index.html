@@ -141,6 +141,9 @@ body { overflow-x:hidden; }
 .intro h1 { font-size:clamp(2rem, 4.8vw, 3.2rem); font-weight:500; line-height:1.1; letter-spacing:-0.02em; margin:14px 0 18px; max-width:620px; }
 .intro p { font-size:1.05rem; line-height:1.55; max-width:500px; margin-bottom:28px; }
 .ctas { display:flex; gap:10px; flex-wrap:wrap; }
+/* All hero buttons match: no one choice is pushed. The hairline keeps them
+   visible in light mode, where the gray fill is close to the page. */
+.ctas .pill { box-shadow:inset 0 0 0 1px var(--line); }
 
 /* ── Net worth dashboard, laid out at the card's final size and faded in at
    the end. The canvas draws the card and the chart under it. ── */
@@ -265,8 +268,8 @@ footer { display:flex; justify-content:space-between; align-items:center; gap:16
       <h1><span class="out">The whole picture, typed in by you.</span><span class="in">Pick up where you left off.</span></h1>
       <p class="muted out">Net worth, budget and debts on one dashboard. You enter every number, so you always know what it means.</p>
       <p class="muted in">Your net worth, budget and debts are all on your dashboard.</p>
-      <div class="ctas out"><a class="pill gold" href="/signin/?mode=signup">Create free account</a><a class="pill ghost" href="/dashboard/?sample">Open the sample dashboard</a></div>
-      <div class="ctas in"><a class="pill gold" href="/dashboard/">Open your dashboard</a><a class="pill ghost" href="/budget/?add=spent">Log a purchase</a></div>
+      <div class="ctas out"><a class="pill ghost" href="/signin/?mode=signup">Create free account</a><a class="pill ghost" href="/dashboard/?sample">Open the sample dashboard</a></div>
+      <div class="ctas in"><a class="pill ghost" href="/dashboard/">Open your dashboard</a><a class="pill ghost" href="/budget/?add=spent">Log a purchase</a><a class="pill ghost" href="/net-worth/">Update your net worth</a></div>
     </div></div>
 
     <div class="viz-box" id="vizBox">
