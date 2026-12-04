@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Budget sankey lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Exo+2:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  body { margin:0; background:#0b0b0b; color:#ededed; font-family:Outfit, sans-serif; padding:24px; }
+  h1 { font-weight:500; font-size:22px; margin:0 0 6px; }
+  .bar { display:flex; gap:10px; margin:12px 0 24px; flex-wrap:wrap; }
+  .bar button { background:#1d1d1d; color:#ededed; border:1px solid #333; border-radius:999px; padding:7px 14px; font:inherit; cursor:pointer; }
+  .bar button.on { border-color:#dcc392; color:#dcc392; }
+  .case { margin:0 0 40px; }
+  .case h2 { font-weight:500; font-size:18px; margin:0 0 2px; }
+  .case p { margin:0 0 10px; color:#8d8d8d; font-size:14px; }
+  .row { display:flex; gap:24px; align-items:flex-start; flex-wrap:wrap; }
+  .row img { width:min(900px, 100%); border-radius:6px; }
+  body.phone .row img { width:390px; }
+  ul { list-style:none; margin:0; padding:0; font-size:13px; min-width:260px; }
+  li { padding:3px 0; color:#b4b4b4; }
+  li b { font-weight:500; }
+  li.ok b { color:#5cc28e; } li.bad b { color:#ef8f89; }
+  li small { color:#8d8d8d; display:block; }
+  #summary { font-size:14px; color:#b4b4b4; }
+</style>
+</head>
+<body>
+<h1>Budget sankey lab</h1>
+<div id="summary"></div>
+<div class="bar">
+  <button id="bAmt" class="on" onclick="setHide(false)">Show amounts</button>
+  <button id="bHide" onclick="setHide(true)">Hide amounts</button>
+  <button id="bPhone" onclick="togglePhone()">Phone width (390px)</button>
+</div>
+<div id="cases"></div>
+<canvas id="cv" style="display:none"></canvas>
+<script src="/assets/budget-sankey.js"></script>
+<script>
+const S = (name, value) => ({ name, value });
+const cat = (name, subs, kind) => ({ name, kind: kind || 'expense', subs: subs.map(([n, v]) => S(n, v)) });
+
+const CASES = [
+  { title: 'Typical month', note: 'Two sources, five categories, a few subcategories each, some saved, some left.', data: {
+    month: 'November 2026', sources: [S('Paycheck', 4800), S('Side gig', 400)], categories: [
+      cat('Housing', [['Rent or mortgage', 1450], ['Utilities', 142], ['Internet and phone', 95]]),
+      cat('Food', [['Groceries', 612], ['Dining out', 388]]),
+      cat('Transportation', [['Gas', 160], ['Car insurance', 130]]),
+      cat('Personal', [['Shopping', 140], ['Entertainment', 85], ['Health', 60], ['Subscriptions', 46]]),
+      cat('Saved and invested', [['Brokerage', 540], ['Emergency fund', 500]], 'saving')
+    ] } },
+  { title: 'Lots of categories, lots of subcategories', note: 'Two-income household: five sources, 13 categories, 55 subcategories.', data: {
+    month: 'November 2026', sources: [S('Paycheck', 7200), S('Partner paycheck', 4800), S('Rental income', 1350), S('Freelance', 600), S('Interest', 42)], categories: [
+      cat('Housing', [['Mortgage', 2450], ['Property tax', 380], ['HOA', 210], ['Electric', 165], ['Water', 62], ['Gas utility', 48], ['Internet', 80], ['Home maintenance', 230], ['Lawn care', 90]]),
+      cat('Food', [['Groceries', 980], ['Dining out', 420], ['Coffee', 64], ['Takeout', 145], ['Work lunches', 110]]),
+      cat('Transportation', [['Car payment', 455], ['Gas', 240], ['Car insurance', 188], ['Parking', 40], ['Tolls', 22], ['Maintenance', 95]]),
+      cat('Kids', [['Daycare', 1450], ['Activities', 180], ['Clothes', 95], ['School lunches', 60], ['Toys', 38]]),
+      cat('Health', [['Insurance premium', 320], ['Pharmacy', 45], ['Dentist', 120], ['Gym', 55]]),
+      cat('Personal', [['Shopping', 260], ['Haircuts', 70], ['Subscriptions', 68], ['Gifts', 90]]),
+      cat('Pets', [['Pet food', 75], ['Vet', 140], ['Grooming', 50]]),
+      cat('Travel', [['Hotels', 320], ['Flights', 410]]),
+      cat('Debt', [['Student loan', 380], ['Card interest', 35]]),
+      cat('Insurance', [['Life', 65], ['Umbrella', 30]]),
+      cat('Giving', [['Church', 300], ['Charity', 100]]),
+      cat('Entertainment', [['Streaming', 54], ['Concerts', 120], ['Games', 30]]),
+      cat('Education', [['Courses', 99], ['Books', 32]]),
+      cat('Saved and invested', [['Brokerage', 800], ['Roth IRA', 583], ['Emergency fund', 400], ['529 plan', 250]], 'saving')
+    ] } },
+  { title: 'Small amounts', note: 'Student budget under $1,200, items as small as $6.', data: {
+    month: 'November 2026', sources: [S('Part-time job', 940), S('From parents', 240)], categories: [
+      cat('Housing', [['Rent share', 525], ['Utilities', 38]]),
+      cat('Food', [['Groceries', 186], ['Dining out', 47], ['Coffee', 19]]),
+      cat('Transportation', [['Bus pass', 45]]),
+      cat('Personal', [['Textbooks', 64], ['Phone', 30], ['Haircut', 18], ['Spotify', 6]]),
+      cat('Saved and invested', [['Savings', 50]], 'saving')
+    ] } },
+  { title: 'Many categories, few subcategories', note: 'One paycheck, 15 categories, almost all with a single subcategory.', data: {
+    month: 'November 2026', sources: [S('Salary', 6850)], categories: [
+      cat('Rent', [['Rent', 1900]]), cat('Groceries', [['Groceries', 520]]), cat('Dining', [['Restaurants', 210]]),
+      cat('Car', [['Car payment', 390], ['Gas', 150]]), cat('Insurance', [['Car insurance', 140]]), cat('Utilities', [['Electric', 95]]),
+      cat('Phone', [['Phone', 70]]), cat('Internet', [['Internet', 65]]), cat('Subscriptions', [['Streaming', 42]]),
+      cat('Gym', [['Gym', 40]]), cat('Pets', [['Pet food', 55]]), cat('Gifts', [['Gifts', 80]]),
+      cat('Clothing', [['Clothes', 120]]), cat('Medical', [['Copays', 35]]), cat('Travel', [['Weekend trip', 260]]),
+      cat('Saved and invested', [['High-yield savings', 700], ['Roth IRA', 583]], 'saving')
+    ] } },
+  { title: 'Few categories, many subcategories', note: 'Three categories holding 33 subcategories between them.', data: {
+    month: 'November 2026', sources: [S('Paycheck', 5400), S('Other income', 150)], categories: [
+      cat('Housing', [['Rent', 1650], ['Electric', 88], ['Water', 34], ['Gas', 41], ['Internet', 70], ['Phone', 85], ['Renters insurance', 18], ['Cleaning supplies', 22], ['Furniture', 140], ['Repairs', 35]]),
+      cat('Food', [['Groceries', 410], ['Costco', 180], ['Farmers market', 36], ['Dining out', 165], ['Takeout', 92], ['Coffee shops', 48], ['Lunch at work', 75], ['Snacks', 21], ['Alcohol', 54]]),
+      cat('Personal', [['Shopping', 120], ['Clothes', 95], ['Haircut', 40], ['Skincare', 38], ['Gym', 45], ['Streaming', 38], ['Music', 11], ['Cloud storage', 3], ['Books', 26], ['Hobbies', 70], ['Gifts', 60], ['Donations', 25], ['Medical', 40], ['Pharmacy', 18]])
+    ] } },
+  { title: 'Overspent month', note: 'A car repair pushed spending past income.', data: {
+    month: 'October 2026', sources: [S('Paycheck', 3900)], categories: [
+      cat('Housing', [['Rent', 1550], ['Utilities', 160]]),
+      cat('Food', [['Groceries', 520], ['Dining out', 310]]),
+      cat('Transportation', [['Car repair', 980], ['Gas', 170]]),
+      cat('Personal', [['Gifts', 330], ['Shopping', 240], ['Subscriptions', 52]])
+    ] } },
+  { title: 'One huge purchase', note: 'A $9,000 down payment dwarfs everything else.', data: {
+    month: 'September 2026', sources: [S('Paycheck', 6200), S('Bonus', 1500)], categories: [
+      cat('Transportation', [['Car down payment', 9000], ['Gas', 180]]),
+      cat('Housing', [['Rent', 1800], ['Utilities', 140]]),
+      cat('Food', [['Groceries', 600], ['Dining out', 220]]),
+      cat('Personal', [['Shopping', 90], ['Subscriptions', 35]])
+    ] } },
+  { title: 'High earner', note: 'Five-figure amounts and wide labels.', data: {
+    month: 'November 2026', sources: [S('Salary', 21500), S('RSU sale', 4200), S('Consulting', 2750)], categories: [
+      cat('Housing', [['Mortgage', 6200], ['Property tax', 1100], ['Cleaner', 600], ['Utilities', 420]]),
+      cat('Kids', [['Private school', 3100], ['Nanny', 2800]]),
+      cat('Personal', [['Travel', 2400], ['Shopping', 900], ['Clubs', 450]]),
+      cat('Food', [['Groceries', 1400], ['Dining out', 1250]]),
+      cat('Transportation', [['Car payment', 1100], ['Insurance', 310], ['Gas', 260]]),
+      cat('Saved and invested', [['Brokerage', 2500], ['After-tax 401(k)', 2000], ['529 plans', 600]], 'saving')
+    ] } },
+  { title: 'Long names', note: 'People name things in full sentences.', data: {
+    month: 'November 2026', sources: [S('Main job at the hospital (after taxes)', 4300), S('Weekend photography business', 900)], categories: [
+      cat('Housing and everything for the apartment', [['Rent for the two-bedroom apartment downtown', 1600], ['Electricity, water and trash pickup', 140]]),
+      cat('Food and groceries for the family', [['Weekly grocery run at the big store', 540], ['Eating out with friends and coworkers', 210]]),
+      cat("Kids' extracurricular activities and camps", [['Summer soccer camp registration', 300], ['Piano lessons', 160]])
+    ] } },
+  { title: 'Bare minimum', note: 'One paycheck, two categories, nothing else.', data: {
+    month: 'November 2026', sources: [S('Paycheck', 3000)], categories: [
+      cat('Housing', [['Rent', 1200]]), cat('Food', [['Groceries', 400]])
+    ] } },
+  { title: 'Tiny items in a big budget', note: '$3 to $15 items next to a $15,000 income.', data: {
+    month: 'November 2026', sources: [S('Salary', 15000)], categories: [
+      cat('Housing', [['Mortgage', 3800], ['Utilities', 260], ['Trash', 18]]),
+      cat('Personal', [['Shopping', 600], ['Netflix', 15], ['Spotify', 11], ['App store', 4], ['iCloud', 3]]),
+      cat('Food', [['Groceries', 900], ['Coffee', 9]]),
+      cat('Pets', [['Treats', 6]]),
+      cat('Saved and invested', [['Brokerage', 5000]], 'saving')
+    ] } }
+];
+
+let hide = false;
+function setHide(h) { hide = h; bAmt.classList.toggle('on', !h); bHide.classList.toggle('on', h); render(); }
+function togglePhone() { document.body.classList.toggle('phone'); bPhone.classList.toggle('on'); }
+
+// ?only=N shows one case alone, fitted to the window, for close review.
+const ONLY = new URLSearchParams(location.search).get('only');
+if (ONLY !== null) document.head.insertAdjacentHTML('beforeend', '<style>body{padding:0} h1,#summary,.bar,.case h2,.case p,ul{display:none} .row img{width:auto;max-width:100vw;max-height:100vh}</style>');
+if (new URLSearchParams(location.search).has('hide')) hide = true;
+
+async function render() {
+  const out = document.getElementById('cases'); out.innerHTML = '';
+  const cv = document.getElementById('cv');
+  let fails = 0;
+  window.LAYOUTS = [];
+  for (const c of (ONLY !== null ? [CASES[+ONLY]] : CASES)) {
+    const L = await VFBudgetSankey.draw(cv, c.data, { hide });
+    window.LAYOUTS.push(L);
+    const bad = L.checks.filter(x => !x.ok).length; fails += bad;
+    const div = document.createElement('div'); div.className = 'case';
+    div.innerHTML = `<h2>${c.title}</h2><p>${c.note}</p>
+      <div class="row"><img src="${cv.toDataURL('image/png')}" alt="${c.title}"><ul>${L.checks.map(x => `<li class="${x.ok ? 'ok' : 'bad'}"><b>${x.ok ? 'Pass' : 'Fail'}</b> ${x.name}${x.info ? `<small>${x.info}</small>` : ''}</li>`).join('')}</ul></div>`;
+    out.appendChild(div);
+  }
+  document.getElementById('summary').textContent = `${CASES.length} cases, ${fails} failed checks`;
+}
+render();
+</script>
+</body>
+</html>

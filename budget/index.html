@@ -39,6 +39,7 @@ try{var vfq=new URLSearchParams(location.search);if(vfq.has('internal')){if(vfq.
 <meta name="theme-color" content="#0b0b0b" id="themeColor">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/currency.js"></script>
+<script src="/assets/budget-sankey.js" defer></script>
 <script>try { if (localStorage.getItem('vf-theme') === 'light') { document.documentElement.dataset.theme = 'light'; document.getElementById('themeColor').content = '#f3f2ef'; } } catch (e) {}</script>
 <style>
 /* Type: Outfit stays the site font (decided Nov 11 2026 after comparing
@@ -233,7 +234,20 @@ input, select { font-family:inherit; }
 
 .month-nav { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px; }
 .month-label { font-size:1.35rem; font-weight:400; }
-.month-btns { display:flex; gap:6px; }
+.month-btns { display:flex; align-items:center; gap:6px; }
+/* Share: a mini sankey (income bar, three flows, three category bars) in
+   the tracker's own category colors, with a hover card saying what it makes. */
+.share-btn { position:relative; width:40px; height:40px; padding:0; margin-right:4px; }
+.mini-sankey { width:22px; height:22px; display:block; }
+.mini-sankey .ms-flow { fill:var(--c); opacity:.5; }
+.mini-sankey .ms-bar { fill:var(--c, var(--accent)); }
+.share-btn::after { content:attr(data-tip); position:absolute; top:calc(100% + 8px); right:0; z-index:30; width:250px; padding:10px 12px; border-radius:10px; background:var(--surface-2); color:var(--cream); font-size:0.78rem; font-weight:400; line-height:1.5; text-align:left; white-space:normal; box-shadow:0 12px 28px -10px rgba(0,0,0,0.6); opacity:0; transform:translateY(-4px); transition:opacity .15s, transform .15s; pointer-events:none; }
+.share-btn:hover::after, .share-btn:focus-visible::after { opacity:1; transform:translateY(0); }
+@media (hover:none) { .share-btn::after { display:none; } }
+/* Share sheet: the image is always dark, whatever the page theme. */
+.share-preview { display:flex; align-items:center; justify-content:center; min-height:240px; margin:2px 0 4px; border-radius:12px; background:#0b0b0b; overflow:hidden; color:#8d8d8d; font-size:0.84rem; }
+.share-preview img { display:none; width:100%; max-height:58vh; object-fit:contain; }
+.share-hide::after { display:none; }
 /* Bare icon buttons: no border or fill until hovered, SVG glyphs so they
    sit dead center (text arrows ride on the font baseline). */
 .icon-btn { width:42px; height:42px; display:inline-flex; align-items:center; justify-content:center; padding:0; border-radius:12px; border:none; background:none; color:var(--cream); cursor:pointer; transition:background .15s, color .15s; }
@@ -734,6 +748,7 @@ input, select { font-family:inherit; }
     <div class="month-nav">
       <div class="month-label" id="monthLabel"></div>
       <div class="month-btns">
+        <button class="btn btn-ghost share-btn" onclick="openShare()" aria-label="Sankey diagram of this month" data-tip="Sankey diagram: see this month as flows from income to categories and subcategories. You can also save it as an image."><svg class="mini-sankey" viewBox="0 0 24 24" aria-hidden="true"><path class="ms-flow" style="--c:#7aa7ff" d="M5 3.5C12 3.5 12 3 19 3v6C12 9 12 9.5 5 9.5z"/><path class="ms-flow" style="--c:#f0a35e" d="M5 9.5C12 9.5 12 11 19 11v4C12 15 12 13.5 5 13.5z"/><path class="ms-flow" style="--c:#5cc28e" d="M5 13.5C12 13.5 12 17 19 17v4C12 21 12 20.5 5 20.5z"/><rect class="ms-bar" x="3" y="3.5" width="2.5" height="17" rx="1"/><rect class="ms-bar" style="--c:#7aa7ff" x="18.5" y="3" width="2.5" height="6" rx="1"/><rect class="ms-bar" style="--c:#f0a35e" x="18.5" y="11" width="2.5" height="4" rx="1"/><rect class="ms-bar" style="--c:#5cc28e" x="18.5" y="17" width="2.5" height="4" rx="1"/></svg></button>
         <button class="icon-btn" onclick="shiftMonth(-1)" aria-label="Previous month"><svg viewBox="0 0 24 24"><polyline points="15 5 8 12 15 19"/></svg></button>
         <button class="icon-btn" id="nextMonthBtn" onclick="shiftMonth(1)" aria-label="Next month"><svg viewBox="0 0 24 24"><polyline points="9 5 16 12 9 19"/></svg></button>
       </div>
@@ -887,6 +902,21 @@ input, select { font-family:inherit; }
     </div>
   </div>
 </div>
+
+<!-- ══ SHARE THIS MONTH (sankey image, assets/budget-sankey.js) ══ -->
+<div class="sheet-overlay" id="shareSheet" onclick="if(event.target===this)closeShare()">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <div class="sheet-head"><div class="sheet-title" id="shareTitle">Sankey diagram</div><button class="close-x" onclick="closeShare()" aria-label="Close">&times;</button></div>
+    <div class="share-preview"><span id="shareWait">Drawing your month…</span><img id="shareImg" alt="Your month as a flow chart"></div>
+    <label class="list-row pend-check share-hide"><span class="row-label">Hide amounts, show percentages</span><input type="checkbox" id="shareHide" onchange="drawShare()"><span class="box"><svg viewBox="0 0 24 24"><polyline points="5 12.5 10 17 19 7"/></svg></span></label>
+    <div class="msg" id="shareMsg"></div>
+    <div class="sheet-actions">
+      <button class="btn btn-ghost" onclick="copyShare()">Copy image</button>
+      <button class="btn btn-gold" id="shareSaveBtn" onclick="saveShare()">Download</button>
+    </div>
+  </div>
+</div>
+<canvas id="shareCanvas" hidden></canvas>
 
 <div class="toast" id="toast"></div>
 
@@ -1088,6 +1118,7 @@ async function loadMonth(){
   monthTx = data || [];
   pendingTx = pend.error ? [] : (pend.data || []);
   render();
+  if (shareAfterLoad) { shareAfterLoad = false; openShare(); }
 }
 
 function shiftMonth(delta){
@@ -1333,6 +1364,7 @@ document.addEventListener('keydown', e => {
   if (isOpen('confirmBox')) { answerConfirm(false); return; }
   if (isOpen('pickerSheet')) { closePicker(); return; }
   if (isOpen('bugSheet')) { requestCloseBug(); return; }
+  if (isOpen('shareSheet')) { closeShare(); return; }
   if (isOpen('editSheet')) { requestCloseEdit(); return; }
   if (isOpen('manageSheet')) { requestCloseManage(); return; }
   if (isOpen('addSheet')) closeSheet('addSheet');
@@ -1398,11 +1430,14 @@ window.VF_ACTIONS = {
   spent: () => openAdd(),
   received: () => { openAdd(); setMode('received'); },
   manage: () => openManage('categories'),
+  share: () => openShare(),
 };
 function openFromLaunch(){
   const q = new URLSearchParams(location.search), a = q.get('add');
-  if (!a && !q.has('manage')) return;
+  if (!a && !q.has('manage') && !q.has('share')) return;
   history.replaceState(null, '', location.pathname);
+  // Share needs the month's transactions, which load after this runs.
+  if (q.has('share')) { shareAfterLoad = true; return; }
   if (q.has('manage')) return window.VF_ACTIONS.manage();
   window.VF_ACTIONS[a === 'received' ? 'received' : 'spent']();
 }
@@ -2157,6 +2192,95 @@ async function saveEdit(){
     renderManage(); render();
     if (done) done(res.data);
   } finally { btn.disabled = false; }
+}
+
+/* ══ SHARE THIS MONTH ══
+   The month as a sankey image to post anywhere: where income came from,
+   the categories it went to, their subcategories, plus what was saved and
+   what was left. Drawn by assets/budget-sankey.js, which owns the layout
+   and its accuracy rules; this only gathers the month's numbers. */
+let shareAfterLoad = false, shareBlob = null;
+function shareData(){
+  const inc = {}, out = {}, save = {};
+  let uncIn = 0, uncOut = 0;
+  for (const t of monthTx) {
+    const c = catById(t.category_id), k = kindOfCat(c), amt = Number(t.amount);
+    if (k === 'income') inc[c.id] = (inc[c.id] || 0) + amt;
+    else if (k === 'expense') out[c.id] = (out[c.id] || 0) - amt;
+    else if (k === 'transfer') { if (c.counts_as_saving) save[c.id] = (save[c.id] || 0) - amt; }
+    else if (amt > 0) uncIn += amt; else uncOut -= amt;      // same rules as monthTotals
+  }
+  const sources = [], categories = [], saving = [];
+  for (const g of sortedGroups()) {
+    const subs = catsIn(g.id, true);
+    if (g.kind === 'income') subs.forEach(c => { if (inc[c.id] > 0) sources.push({ name:c.name, value:inc[c.id] }); });
+    else if (g.kind === 'expense') {
+      // A subcategory with more refunds than spending has nothing to draw.
+      const rows = subs.filter(c => out[c.id] > 0).map(c => ({ name:c.name, value:out[c.id] }));
+      if (rows.length) categories.push({ name:g.name, color:groupHue(g), subs:rows });
+    } else if (g.kind === 'transfer') subs.forEach(c => { if (save[c.id] > 0) saving.push({ name:c.name, value:save[c.id] }); });
+  }
+  if (uncIn > 0) sources.push({ name:'Uncategorized', value:uncIn });
+  if (uncOut > 0) categories.push({ name:'Uncategorized', value:uncOut, subs:[] });
+  if (saving.length) categories.push({ name:'Saved & invested', kind:'saving', subs:saving });
+  const month = viewMonth.toLocaleDateString(VestlyCurrency.locale(), { month:'long', year:'numeric' });
+  return { month, sources, categories, income: sources.reduce((a, s) => a + s.value, 0) };
+}
+function shareTrack(name){
+  try { if (typeof gtag === 'function') gtag('event', name, { hidden: document.getElementById('shareHide').checked ? 1 : 0, sample: sample ? 1 : 0 }); } catch (e) {}
+}
+// Phones hand the image to the share menu (Reddit, Photos, Messages);
+// computers download it.
+function canShareFile(){
+  try { return matchMedia('(pointer:coarse)').matches && !!navigator.canShare && navigator.canShare({ files:[new File([''], 'x.png', { type:'image/png' })] }); }
+  catch (e) { return false; }
+}
+function openShare(){
+  const d = shareData();
+  if (!(d.income > 0)) { toast(monthTx.length ? 'Add this month\'s income to see its diagram.' : 'Nothing to show for this month yet.'); return; }
+  document.getElementById('shareSaveBtn').textContent = canShareFile() ? 'Share image' : 'Download';
+  document.getElementById('shareMsg').textContent = '';
+  openSheet('shareSheet');
+  drawShare();
+  shareTrack('bd_share_open');
+}
+function closeShare(){ closeSheet('shareSheet'); }
+async function drawShare(){
+  const img = document.getElementById('shareImg'), wait = document.getElementById('shareWait'), cv = document.getElementById('shareCanvas');
+  img.style.display = 'none'; wait.style.display = ''; shareBlob = null;
+  try {
+    await VFBudgetSankey.draw(cv, shareData(), { hide: document.getElementById('shareHide').checked, fmt: n => VestlyCurrency.fmt(n) });
+    img.src = cv.toDataURL('image/png');
+    img.style.display = 'block'; wait.style.display = 'none';
+    shareBlob = await new Promise(r => cv.toBlob(r, 'image/png'));
+  } catch (e) {
+    console.error(e); wait.textContent = 'Could not draw this month.';
+  }
+}
+function shareFileName(){ return 'vestlyfi-budget-' + ymd(viewMonth).slice(0, 7) + '.png'; }
+async function saveShare(){
+  if (!shareBlob) return;
+  if (canShareFile()) {
+    try {
+      await navigator.share({ files:[new File([shareBlob], shareFileName(), { type:'image/png' })] });
+      shareTrack('bd_share_native');
+    } catch (e) { if (e.name !== 'AbortError') document.getElementById('shareMsg').textContent = 'Sharing didn\'t work. Try Copy image.'; }
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(shareBlob); a.download = shareFileName();
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  shareTrack('bd_share_download');
+}
+async function copyShare(){
+  const msg = document.getElementById('shareMsg');
+  if (!shareBlob) return;
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': shareBlob })]);
+    msg.textContent = 'Copied. Paste it into your post.';
+    shareTrack('bd_share_copy');
+  } catch (e) { msg.textContent = 'This browser can\'t copy images. Use Download instead.'; }
 }
 
 /* ══ SAMPLE BUDGET ══
