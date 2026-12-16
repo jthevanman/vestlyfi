@@ -6,12 +6,7 @@
 <title>Dashboard | VestlyFi</title>
 <!-- The signed-in home screen: nothing here for search, so it stays out of it. -->
 <meta name="robots" content="noindex, nofollow">
-<script>
-// Visiting any page with ?internal=1 marks this browser as the site owner's, so
-// its visits stay out of Google Analytics. ?internal=0 undoes it. This has to
-// run before the analytics config below.
-try{var vfq=new URLSearchParams(location.search);if(vfq.has('internal')){if(vfq.get('internal')==='0')localStorage.removeItem('vf_internal');else localStorage.setItem('vf_internal','1');}if(localStorage.getItem('vf_internal')==='1')window['ga-disable-G-NPZ7QVQQNS']=true;}catch(e){}
-</script>
+<script src="/assets/vf-internal.js"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NPZ7QVQQNS"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-NPZ7QVQQNS');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
