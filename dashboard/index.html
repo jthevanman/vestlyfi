@@ -554,6 +554,7 @@ body.drag-on { user-select:none; -webkit-user-select:none; cursor:grabbing; }
 
 <div class="toast" id="toast"></div>
 
+<script src="/assets/bug-report.js"></script>
 <script>
 const { createClient } = supabase;
 const sb = createClient('https://bgbxninvpfhizjalicee.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJnYnhuaW52cGZoaXpqYWxpY2VlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMwOTg1NzMsImV4cCI6MjA4ODY3NDU3M30.W74cdfwClaYMC1YVyh4zRp-8ylqvFN61cCpSERe2tWg');
@@ -1475,7 +1476,6 @@ async function choosePreset(k){
 }
 
 /* ── Report a bug (same form and Formspree endpoint as the rest of the site) ── */
-const FORMSPREE = 'https://formspree.io/f/xjgaydej';
 function openBug(){
   showSheet('Report a bug', `<p class="sheet-sub">Found something broken? Tell us and we'll fix it.</p>
     <div class="field"><label for="bugDesc">What went wrong?</label><textarea id="bugDesc" maxlength="4000" placeholder="Describe what happened"></textarea></div>
@@ -1494,8 +1494,7 @@ async function sendBug(){
   if (!d) { m.className = 'msg err'; m.textContent = 'Describe what went wrong.'; return; }
   b.textContent = 'Sending…'; b.disabled = true; m.className = 'msg'; m.textContent = '';
   try {
-    const res = await fetch(FORMSPREE, { method:'POST', headers:{ 'Content-Type':'application/json', 'Accept':'application/json' },
-      body: JSON.stringify({ description:d, email:e || 'Not provided', page:location.pathname, userAgent:navigator.userAgent }) });
+    const res = await sendBugReport({ description:d, email:e || 'Not provided', page:location.pathname, userAgent:navigator.userAgent });
     if (!res.ok) throw new Error();
     closeSheet();
     toast("Thanks, we'll look into it.");

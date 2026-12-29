@@ -568,6 +568,7 @@ body{background:var(--navy);color:var(--cream);font-family:'Outfit',sans-serif;f
   </div>
 </div>
 
+<script src="/assets/bug-report.js"></script>
 <script>
 const{createClient}=supabase;
 // Reset and expired email links belong to the shared sign-in page.
@@ -1299,7 +1300,7 @@ async function submitBugReport(){
   if(!description){errEl.style.color='var(--red)';errEl.textContent='Please describe the bug.';return;}
   btn.textContent='Sending…';btn.disabled=true;errEl.textContent='';
   try{
-    const res=await fetch('https://formspree.io/f/xjgaydej',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({description,email:email||'Not provided',page:window.location.pathname,userAgent:navigator.userAgent})});
+    const res=await sendBugReport({description,email:email||'Not provided',page:window.location.pathname,userAgent:navigator.userAgent});
     if(res.ok){btn.textContent='Sent!';errEl.style.color='var(--green)';errEl.textContent="Thanks, we'll look into it.";setTimeout(()=>closeBugModal(),2000);}
     else throw new Error();
   }catch(e){btn.textContent='Send Report';btn.disabled=false;errEl.style.color='var(--red)';errEl.textContent='Something went wrong. Email vestlyfi@gmail.com.';}
