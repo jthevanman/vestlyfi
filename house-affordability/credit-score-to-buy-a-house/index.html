@@ -738,6 +738,7 @@ document.addEventListener('keydown', e => { if(e.key==='Escape' && document.getE
   </div>
 </div>
 
+<script src="/assets/bug-report.js"></script>
 <script>
 function openBugModal() {
   document.getElementById('bugDescription').value = '';
@@ -759,7 +760,7 @@ async function submitBugReport() {
   if (!description) { errEl.style.color='#e8706a'; errEl.textContent='Please describe the bug before submitting.'; return; }
   btn.textContent = 'Sending…'; btn.disabled = true; errEl.textContent = '';
   try {
-    const res = await fetch('https://formspree.io/f/xjgaydej', { method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'}, body:JSON.stringify({ description, email: email||'Not provided', page, userAgent: navigator.userAgent }) });
+    const res = await sendBugReport({ description, email: email||'Not provided', page, userAgent: navigator.userAgent });
     if (res.ok) { btn.textContent='Sent!'; errEl.style.color='#5cc28e'; errEl.textContent="Thanks, we'll look into it."; setTimeout(()=>closeBugModal(),2000); }
     else throw new Error();
   } catch(e) { btn.textContent='Send Report'; btn.disabled=false; errEl.style.color='#e8706a'; errEl.textContent='Something went wrong. Try again or email vestlyfi@gmail.com.'; }

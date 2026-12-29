@@ -140,7 +140,7 @@
 
   <div class="page-eyebrow">Legal</div>
   <h1 class="page-title">Privacy <em>Policy</em></h1>
-  <div class="page-date">Last updated September 2026</div>
+  <div class="page-date">Last updated December 2026</div>
 
   <div class="section">
     <h2>Overview</h2>
@@ -161,6 +161,7 @@
       <li>Account settings, such as your display currency</li>
     </ul>
     <p>If you sign up for quarterly tax deadline reminders, we collect your email address and, if you choose one, your state. No account is needed for this.</p>
+    <p>If you send a bug report, we collect what you write, your email address if you choose to give it, the page you were on, and your browser type. We use this only to fix the problem and reply to you.</p>
     <p>We also collect basic analytics data through Google Analytics, including pages visited, approximate location (country/region), browser type, time on page, and which features are used (for example, that an entry was saved or a share card was downloaded). The amounts, account names, and email address you enter are never sent to Google Analytics. This data is aggregated and not tied to your identity.</p>
   </div>
 
@@ -200,7 +201,7 @@
     <p>We use the following third-party services:</p>
     <ul>
       <li>Vercel: website hosting</li>
-      <li>Supabase: account and data storage</li>
+      <li>Supabase: account, data and bug report storage</li>
       <li>Resend: delivery of reminder emails</li>
       <li>Google Analytics: site usage analytics</li>
       <li>Google Fonts and jsDelivr: fonts and code libraries loaded by the site</li>
@@ -267,8 +268,8 @@
   </div>
 </div>
 
+<script src="/assets/bug-report.js"></script>
 <script>
-const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xjgaydej';
 
 function openBugModal() {
   document.getElementById('bugDescription').value = '';
@@ -299,11 +300,7 @@ async function submitBugReport() {
   errEl.textContent = '';
 
   try {
-    const res = await fetch(FORMSPREE_ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({ description, email: email || 'Not provided', page, userAgent: navigator.userAgent })
-    });
+    const res = await sendBugReport({ description, email: email || 'Not provided', page, userAgent: navigator.userAgent });
     if (res.ok) {
       btn.textContent = 'Sent!';
       errEl.style.color = '#5cc28e';
