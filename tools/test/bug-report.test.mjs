@@ -65,6 +65,20 @@ test('one side failing still counts as sent; both failing does not', async () =>
   assert.equal((await load(['network']).send(report)).ok, false);
 });
 
+test('Formspree never gets an invalid email, which it would refuse', async () => {
+  for (const [typed, contact] of [['', 'Not provided'], ['Not provided', 'Not provided'], ['me at home', 'me at home'], ['a@b', 'a@b']]) {
+    const { send, calls } = load();
+    await send({ ...report, email: typed });
+    const mail = calls.find(c => c.url.includes('formspree.io')).body;
+    assert.ok(!('email' in mail), `sent email "${typed}"`);
+    assert.equal(mail.contact, contact);
+    assert.equal(mail.description, report.description);
+  }
+  const { send, calls } = load();
+  await send(report);
+  assert.equal(calls.find(c => c.url.includes('formspree.io')).body.email, 'a@b.co');
+});
+
 test('rows fit the limits on the table', async () => {
   const { send, calls } = load();
   await send({ description: 'x'.repeat(9000), email: 'Not provided', page: 'p'.repeat(900), userAgent: 'u'.repeat(900) });
