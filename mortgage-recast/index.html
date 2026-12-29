@@ -100,6 +100,22 @@
         "@type": "Answer",
         "text": "No. Your rate and your final payoff date stay exactly as they were. The only thing that changes is your required monthly payment, which is recalculated on the smaller balance over the same remaining term."
       }
+    },
+    {
+      "@type": "Question",
+      "name": "How many times can you recast a mortgage?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "There is typically no limit, but each recast needs its own lump-sum payment and may carry its own fee. Your lender sets the rules, so ask before you plan on more than one."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How long does a mortgage recast take?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Usually one to three months. Published estimates range from about 30 to 90 days between the lump-sum payment and the new, lower payment. Keep paying your current amount until your servicer confirms the change."
+      }
     }
   ]
 }
@@ -193,6 +209,15 @@
   .seo-body strong { color:var(--cream-dim); font-weight:500; }
   .seo-body a { color:var(--gold-light); text-decoration:none; }
   .seo-body a:hover { color:var(--gold); }
+  .seo-body ol, .seo-body ul { padding-left:20px; margin-bottom:16px; }
+  .seo-body li { font-size:0.92rem; color:var(--muted); line-height:1.8; margin-bottom:6px; }
+  .seo-table-wrap { overflow-x:auto; margin-bottom:16px; }
+  .seo-table { width:100%; border-collapse:collapse; font-size:0.85rem; }
+  .seo-table th { text-align:left; vertical-align:bottom; color:var(--cream-dim); font-weight:500; padding:9px 10px 9px 0; border-bottom:1px solid var(--border); }
+  .seo-table td { color:var(--cream-dim); padding:9px 10px 9px 0; border-bottom:1px solid var(--border-soft); }
+  @media(max-width:520px) { .seo-table { font-size:0.76rem; } .seo-table th, .seo-table td { padding-right:6px; } }
+  .recast-live { display:none; background:var(--navy-light); border:1px solid var(--border); border-radius:12px; padding:16px 20px; font-size:0.88rem; color:#a1a1a1; line-height:1.7; }
+  .recast-live-pay { font-size:1.7rem; color:var(--cream); letter-spacing:-0.02em; line-height:1.3; }
   .related-tools { margin-top:36px; padding-top:28px; border-top:1px solid var(--border-soft); }
   .related-tools h2 { font-size:0.7rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--gold); margin-bottom:14px; font-weight:500; }
   .related-tools ul { list-style:none; }
@@ -282,9 +307,11 @@
       </div>
     </div>
 
+    <div id="recastLive" class="recast-live" aria-live="polite"></div>
+
     <div id="err-1" class="err">Please fill in all fields. The lump sum must be smaller than the loan balance.</div>
     <div class="step-nav">
-      <button class="btn-next" id="btn-step1" onclick="validateStep1()" disabled>Continue →</button>
+      <button class="btn-next" id="btn-step1" onclick="validateStep1()" disabled>Compare with refinancing →</button>
     </div>
   </div>
 
@@ -352,17 +379,50 @@
   <div class="seo-body">
     <p>A mortgage recast is the least known tool in the homeowner's toolbox, and for people who locked in a low rate it is often the best one. You put a lump sum toward your principal, pay a small fee, and your lender recalculates your monthly payment on the smaller balance. Same rate, same payoff date, lower payment.</p>
 
-    <h2>Recast vs refinance: the short version</h2>
-    <p>Refinancing replaces your loan. That's worth doing when today's rates are meaningfully below yours, but it costs thousands in closing costs and resets your term. Recasting keeps your loan exactly as it is and costs a few hundred dollars at most. The rule of thumb: <strong>if your current rate is at or below what you could refinance into, recast and don't look back</strong>. If rates have dropped well below your rate, run the comparison above; the deciding factor is usually how long you'll keep the home, because closing costs need years of payment savings to pay for themselves.</p>
+    <h2>What does it mean to recast a mortgage?</h2>
+    <p>Recasting, also called re-amortizing, means your lender spreads your remaining balance over the months you have left after you pay a chunk of it down. It is the same loan with a new payment schedule. Nothing else about the loan changes. A plain extra payment does not do this on its own: your balance falls, but the required payment stays where it was until the lender recasts the loan.</p>
 
-    <h2>The third option people forget</h2>
-    <p>You can also just make the lump-sum payment without recasting. Your required payment stays the same, so the loan pays off years early and you save the most total interest of any option. The trade-off is that your monthly obligation doesn't drop. Recast when you want breathing room in the budget; plain prepayment when you want the mortgage gone.</p>
+    <h2>How much a recast lowers your payment</h2>
+    <p>Here is a $400,000 balance at 6.5% with 25 years left. The payment before any lump sum is $2,701 a month, principal and interest.</p>
+    <div class="seo-table-wrap">
+    <table class="seo-table">
+      <thead><tr><th>Lump sum</th><th>Payment after recast</th><th>Monthly drop</th><th>Interest saved</th></tr></thead>
+      <tbody>
+        <tr><td>$10,000</td><td>$2,633</td><td>$68</td><td>$10,256</td></tr>
+        <tr><td>$25,000</td><td>$2,532</td><td>$169</td><td>$25,641</td></tr>
+        <tr><td>$50,000</td><td>$2,363</td><td>$338</td><td>$51,281</td></tr>
+        <tr><td>$100,000</td><td>$2,026</td><td>$675</td><td>$102,562</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>The drop is proportional: pay off 10% of the balance and the payment falls 10%. Interest saved is over the full 25 years, before the recast fee.</p>
+
+    <h2>Recast vs refinance</h2>
+    <p>Refinancing replaces your loan. That's worth doing when today's rates are meaningfully below yours, but it costs thousands in closing costs and usually resets your term. Recasting keeps your loan and costs a few hundred dollars at most. The rule of thumb: <strong>if your current rate is at or below what you could refinance into, recast</strong>. If rates have dropped well below yours, run the comparison above. The deciding factor is usually how long you'll keep the home, because closing costs need time to pay for themselves.</p>
+    <p>Say you put $50,000 toward that same $400,000 loan. Recasting takes the payment to $2,363 for a $300 fee. Refinancing the remaining $350,000 at 6% for 30 years takes it to $2,098, with $8,000 in closing costs. The lower payment covers the extra upfront cost in 30 months. Counting interest as well as fees, the refinance does not pull ahead until about five and a half years in. Keep it for the full 30 years and the lead reverses: it costs about $54,000 more than the recast because of the longer term.</p>
+
+    <h2>Recast vs extra payments</h2>
+    <p>You can also make the lump-sum payment and skip the recast. Your required payment stays the same, so more of every payment goes to principal and the loan ends early. In the same example, $50,000 without a recast pays the loan off 75 months sooner and saves $155,053 in interest, against $51,281 with the recast. Recast when you want breathing room in the budget. Prepay when you want the mortgage gone.</p>
+    <p>You can also do both: recast, then keep paying the old amount whenever you can. You get the lower required payment as a safety net and still finish early.</p>
+
+    <h2>How to recast a mortgage</h2>
+    <ol>
+      <li>Call your servicer and ask whether your loan can be recast, the minimum lump sum, and the fee.</li>
+      <li>Ask how to send the money so it is applied to principal for a recast, and whether the request has to come first.</li>
+      <li>Make the lump-sum payment and pay the fee if there is one.</li>
+      <li>Keep making your regular payment until the new one is confirmed. <a href="https://www.freedommortgage.com/learn/mortgages/mortgage-recast" rel="noopener">Freedom Mortgage</a> puts the wait at 30 to 90 days, and <a href="https://www.bankrate.com/mortgages/what-is-mortgage-recasting-and-why-do-it" rel="noopener">Bankrate</a> at about 45 to 60.</li>
+    </ol>
 
     <h2>Who can recast</h2>
-    <p>Conventional loans backed by Fannie Mae or Freddie Mac can usually be recast. <strong>FHA, VA, and USDA loans generally cannot</strong>, so if you have one of those, your choices are plain prepayment or a refinance. Most lenders require a minimum lump sum, commonly $5,000 to $10,000, and a loan in good standing. Call your servicer and ask for their recast requirements; it's usually one form and one fee.</p>
+    <p>Recasts are mostly for conventional loans. <strong>FHA, VA, and USDA loans generally cannot be recast</strong>, so with one of those your choices are plain prepayment or a refinance. Jumbo loans depend on the lender. Many lenders ask for at least $5,000 or $10,000, but not all: <a href="https://www.chase.com/personal/mortgage/recast" rel="noopener">Chase</a> lists no minimum. Expect the loan to need to be in good standing, and some lenders want a few months of on-time payments first.</p>
 
-    <h2>A worked example</h2>
-    <p>Take a $400,000 balance at 6.5% with 25 years left, and a $50,000 lump sum. Recasting drops the payment by roughly $340 a month for a $300 fee. Refinancing the same balance at 6% for 30 years drops the payment further, but after $8,000 in closing costs it takes years to come out ahead, and only if you stay in the house. Run your own numbers above; the answer changes a lot with the rate gap and your time horizon.</p>
+    <h2>When a recast is not worth it</h2>
+    <ul>
+      <li>The lump sum would empty your emergency fund. Once it is in the house, getting it back means selling or borrowing.</li>
+      <li>You have higher-rate debt, like credit cards. Paying that off first saves more.</li>
+      <li>The lump sum is small. In the example above, $10,000 only takes $68 off the payment.</li>
+      <li>You can refinance at a much lower rate and plan to stay long enough to earn back the closing costs.</li>
+    </ul>
   </div>
 
   <div class="related-tools">
@@ -400,6 +460,14 @@
     <div class="faq-item">
       <div class="faq-q">Does recasting change my interest rate or payoff date?</div>
       <div class="faq-a">No. Your rate and your final payoff date stay exactly as they were. The only thing that changes is your required monthly payment, which is recalculated on the smaller balance over the same remaining term.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">How many times can you recast a mortgage?</div>
+      <div class="faq-a">There is typically no limit, but each recast needs its own lump-sum payment and may carry its own fee. Your lender sets the rules, so ask before you plan on more than one.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">How long does a mortgage recast take?</div>
+      <div class="faq-a">Usually one to three months. Published estimates range from about 30 to 90 days between the lump-sum payment and the new, lower payment. Keep paying your current amount until your servicer confirms the change.</div>
     </div>
   </div>
 </div>
@@ -702,7 +770,22 @@ function checkStep1() {
   const yrs = parseFloat(document.getElementById('yearsLeft').value);
   const lump = parseVal('lumpSum');
   const btn = document.getElementById('btn-step1');
-  if (btn) btn.disabled = !(bal > 0 && rate > 0 && yrs > 0 && lump > 0 && lump < bal);
+  const ok = bal > 0 && rate > 0 && yrs > 0 && lump > 0 && lump < bal;
+  if (btn) btn.disabled = !ok;
+  showRecastPayment(ok, bal, rate, yrs, lump);
+}
+
+// The recast payment needs only step 1, so show it before the refinance question
+function showRecastPayment(ok, bal, rate, yrs, lump) {
+  const box = document.getElementById('recastLive');
+  if (!box) return;
+  box.style.display = ok ? 'block' : 'none';
+  if (!ok) { box.innerHTML = ''; return; }
+  const r = rate / 1200, n = Math.round(yrs * 12);
+  const before = pmt(bal, r, n), after = pmt(bal - lump, r, n);
+  box.innerHTML = `Your payment after the recast
+    <div class="recast-live-pay">${fmt(after)}<span style="font-size:0.85rem;color:var(--muted);">/mo</span></div>
+    Down ${fmt(before - after)} a month from ${fmt(before)}. Principal and interest only.`;
 }
 
 function checkStep2() {
