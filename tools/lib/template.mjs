@@ -126,6 +126,7 @@ export function head({ meta, jsonLdBlocks }) {
 <meta name="description" content="${esc(meta.description)}">
 ${robots}
 <link rel="canonical" href="${esc(meta.canonical)}">
+<script src="/assets/vf-internal.js"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=${GA_ID}"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_ID}');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
