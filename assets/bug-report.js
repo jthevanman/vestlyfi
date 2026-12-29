@@ -25,14 +25,19 @@
   }
 
   window.sendBugReport = function (report) {
-    const email = clip(report.email, 254);
+    const typed = clip(report.email, 254);
+    const email = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(typed) ? typed : null;
+    // Formspree refuses the whole report if "email" is not a real address, so
+    // a blank or mistyped one goes along as plain text instead.
+    const { email: _, ...rest } = report;
     const toEmail = post(FORMSPREE,
-      { 'Content-Type': 'application/json', 'Accept': 'application/json' }, report);
+      { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      email ? { ...rest, email } : { ...rest, contact: typed || 'Not provided' });
     const toTable = post(TABLE,
       { 'Content-Type': 'application/json', 'apikey': ANON, 'Authorization': 'Bearer ' + ANON, 'Prefer': 'return=minimal' },
       {
         description: clip(report.description, 5000),
-        email: email.includes('@') ? email : null,
+        email,
         page: clip(report.page, 300),
         user_agent: clip(report.userAgent, 500),
       });
